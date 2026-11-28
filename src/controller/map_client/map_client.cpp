@@ -1,5 +1,7 @@
 #include "map_client.h"
 
+#include "simulation_map_parser.h"
+
 #include <httplib.h>
 #include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
@@ -37,8 +39,7 @@ std::optional<std::vector<Simulation::SimulationMap>> MapClient::getAllMaps()
 		if (res->status == httplib::OK_200)
 		{
 			auto mapsJson = json::parse(res->body);
-			// TODO SCS-32
-			return std::vector<Simulation::SimulationMap>{};
+			return SCS::Simulation::parseSimulationMaps(mapsJson);
 		}
 	}
 	else

@@ -1,0 +1,9 @@
+add_library(simulation_map_parser STATIC
+	simulation_map_parser.h
+	simulation_map_parser.cpp
+)
+
+target_include_directories(simulation_map_parser PUBLIC .)
+
+target_link_libraries(simulation_map_parser PUBLIC simulation_map)
+target_link_libraries(simulation_map_parser PUBLIC nlohmann_json::nlohmann_json)
