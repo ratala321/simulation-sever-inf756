@@ -15,7 +15,10 @@ add_executable(unit_tests
     example.cpp
     integration_test.cpp
     serialization.cpp
+    map_client_test.cpp
 )
-target_link_libraries(unit_tests PRIVATE simulation_server rpc lang serialization gtest_main)
+target_link_libraries(unit_tests PRIVATE simulation_server rpc lang serialization map_client gtest_main)
+
+copy_openssl_dlls(unit_tests)
 
 gtest_discover_tests(unit_tests)
