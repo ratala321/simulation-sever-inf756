@@ -6,7 +6,9 @@ class MapClientTestSuite : public ::testing::Test {
 };
 
 TEST_F(MapClientTestSuite, GetAllMaps) {
-	SCS::MapClient mapClient{};
+	auto& mapClient = SCS::MapClient::get();
+
+	mapClient.start();
 
 	EXPECT_TRUE(mapClient.getAllMaps().has_value());
 }

@@ -5,7 +5,5 @@ add_library(map_client STATIC
 
 target_include_directories(map_client PUBLIC .)
 
-add_subdirectory(datatypes)
-target_link_libraries(map_client PUBLIC simulation_map)
-
+target_link_libraries(map_client PUBLIC map_bucket)
 target_link_libraries(map_client PRIVATE httplib::httplib nlohmann_json::nlohmann_json spdlog::spdlog)

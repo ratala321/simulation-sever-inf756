@@ -26,7 +26,7 @@ target_link_libraries(simulation_server_executable PRIVATE simulation_server)
 copy_openssl_dlls(simulation_server_executable)
 
 add_subdirectory(src bin)
-target_link_libraries(simulation_server PUBLIC controller)
+target_link_libraries(simulation_server PRIVATE controller map_client)
 
 add_subdirectory(test)
 

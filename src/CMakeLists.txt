@@ -14,4 +14,6 @@ add_subdirectory(controller)
 
 add_subdirectory(lang)
 
+add_subdirectory(remote_data)
+
 add_subdirectory(serialization)

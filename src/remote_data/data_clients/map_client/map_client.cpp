@@ -17,20 +17,38 @@ struct MapClient::Impl
 	httplib::Client client;
 };
 
-MapClient::MapClient() : pimpl{ std::make_unique<MapClient::Impl>() }
+MapClient::MapClient() = default;
+
+MapClient::~MapClient() = default;
+
+void MapClient::start()
 {
-	if (!pimpl || !pimpl->client.is_valid())
+	pimpl = std::make_unique<MapClient::Impl>();
+
+	if (!pimpl || not pimpl->client.is_valid())
 	{
 		throw failed_to_start_client{};
 	}
 }
 
-MapClient::~MapClient()
-{}
+void MapClient::close()
+{
+	pimpl = nullptr;
+}
 
-std::optional<std::vector<Simulation::SimulationMap>> MapClient::getAllMaps()
+bool MapClient::isStarted() const noexcept
+{
+	return pimpl != nullptr;
+}
+
+std::optional<MapBucket::Maps> MapClient::getAllMaps()
 {
 	using json = nlohmann::json;
+
+	if (not pimpl)
+	{
+		throw client_is_not_started{};
+	}
 
 	if (auto res = pimpl->client.Get("/")) {
 		spdlog::info("Get route `/` of map server, response status : `{}`", res->status);
@@ -38,7 +56,7 @@ std::optional<std::vector<Simulation::SimulationMap>> MapClient::getAllMaps()
 		{
 			auto mapsJson = json::parse(res->body);
 			// TODO SCS-32
-			return std::vector<Simulation::SimulationMap>{};
+			return MapBucket::Maps{};
 		}
 	}
 	else

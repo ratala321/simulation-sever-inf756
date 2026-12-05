@@ -17,7 +17,16 @@ add_executable(unit_tests
     serialization.cpp
     map_client_test.cpp
 )
-target_link_libraries(unit_tests PRIVATE simulation_server rpc lang serialization map_client gtest_main)
+target_link_libraries(unit_tests PRIVATE
+    simulation_server
+    controller
+    rpc
+    lang
+    serialization
+    map_client
+    gtest_main
+    spdlog::spdlog
+)
 
 copy_openssl_dlls(unit_tests)
 
