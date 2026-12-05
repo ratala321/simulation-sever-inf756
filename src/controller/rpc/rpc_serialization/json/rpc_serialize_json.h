@@ -11,6 +11,7 @@
 
 namespace SCS
 {
+	// TODO SCS-47: move into its own folder, and include the definitions here.
 	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(StartSimulationConfig, mapId, rulesetId)
 };
 
