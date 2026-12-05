@@ -1,0 +1,9 @@
+add_library(simulation_map_serialization STATIC
+	map_serialization.h
+	map_serialization.cpp
+)
+
+target_include_directories(simulation_map_serialization PUBLIC .)
+
+target_link_libraries(simulation_map_serialization PUBLIC simulation_map)
+target_link_libraries(simulation_map_serialization PRIVATE nlohmann_json::nlohmann_json)
