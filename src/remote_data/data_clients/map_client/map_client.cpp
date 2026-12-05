@@ -1,5 +1,7 @@
 #include "map_client.h"
 
+#include "map_serialization.h"
+
 #include <httplib.h>
 #include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
@@ -54,9 +56,20 @@ std::optional<MapBucket::Maps> MapClient::getAllMaps()
 		spdlog::info("Get route `/` of map server, response status : `{}`", res->status);
 		if (res->status == httplib::OK_200)
 		{
-			auto mapsJson = json::parse(res->body);
-			// TODO SCS-32
-			return MapBucket::Maps{};
+			try
+			{
+				return SCS::Simulation::deserializeMaps(res->body);
+			}
+			catch (const std::exception& ex)
+			{
+				spdlog::warn("Failed to deserializeMaps : `{}`", ex.what());
+				return std::nullopt;
+			}
+			catch (...)
+			{
+				spdlog::warn("Failed to deserializeMaps.");
+				return std::nullopt;
+			}
 		}
 	}
 	else
