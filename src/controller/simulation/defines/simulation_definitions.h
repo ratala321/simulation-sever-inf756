@@ -6,6 +6,9 @@
 namespace SCS
 {
 	using SimulationId = uint32_t;
+	using MapId = int32_t;
+	using RulesetId = int32_t;
+
 };
 
 #endif // !SCS_SIMULATION_DEFINITIONS

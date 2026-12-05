@@ -6,6 +6,6 @@ add_library(simulation_manager STATIC
 add_subdirectory(loop_runner)
 target_link_libraries(simulation_manager PRIVATE simulation_loop_runner)
 
-target_link_libraries(simulation_manager PUBLIC simulation_session simulation_definitions)
+target_link_libraries(simulation_manager PUBLIC simulation_session simulation_definitions simulation_datatype)
 
 target_include_directories(simulation_manager PUBLIC .)

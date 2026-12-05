@@ -4,3 +4,6 @@ add_library(simulation_session OBJECT
 )
 
 target_include_directories(simulation_session PUBLIC .)
+
+target_link_libraries(simulation_session PUBLIC simulation_datatype)
+target_link_libraries(simulation_session PRIVATE map_bucket)

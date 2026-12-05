@@ -1,7 +1,24 @@
 #include "simulation_session.h"
+#include "map_bucket.h"
 
 namespace SCS
 {
+
+Simulation::SimulationMap findMap(MapId mapId)
+{
+	auto optMap = MapBucket::get().findMap(mapId);
+	if (not optMap)
+	{
+		throw invalid_config_map{};
+	}
+
+	return *optMap;
+}
+
+SimulationSession::SimulationSession(const StartSimulationConfig config)
+	: map{ findMap(config.mapId) }, rulesetId{ config.rulesetId }
+{
+}
 
 void SimulationSession::update()
 {

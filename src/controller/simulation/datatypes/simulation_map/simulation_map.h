@@ -4,6 +4,8 @@
 #include "tile_type.h"
 #include "grid_configuration.h"
 
+#include "simulation_definitions.h"
+
 #include <string>
 #include <vector>
 
@@ -12,7 +14,7 @@ namespace SCS::Simulation
 
 struct SimulationMap
 {
-	int32_t id;
+	SCS::MapId id;
 	std::string name;
 	GridConfiguration gridConfig;
 	std::vector<TileType> tiles;

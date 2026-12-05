@@ -3,6 +3,7 @@
 
 #include "simulation_definitions.h"
 #include "simulation_session.h"
+#include "start_simulation_config.h"
 
 #include <mutex>
 #include <vector>
@@ -28,7 +29,7 @@ public:
 		return instance;
 	}
 
-	SimulationId addSimulation();
+	SimulationId addSimulation(const SCS::StartSimulationConfig config);
 
 private:
 	constinit static inline SimulationId nextSimulationId = 0;

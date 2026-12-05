@@ -1,14 +1,16 @@
 #ifndef SCS_RPC_START_SIM_CONFIG
 #define SCS_RPC_START_SIM_CONFIG
 
+#include "simulation_definitions.h"
+
 #include <cstdint>
 
 namespace SCS
 {
 	struct StartSimulationConfig
 	{
-		int32_t mapId;
-		int32_t rulesetId;
+		MapId mapId;
+		RulesetId rulesetId;
 	};
 }
 

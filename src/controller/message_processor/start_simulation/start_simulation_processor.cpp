@@ -3,6 +3,7 @@
 #include "rpc_message_buffer.h"
 #include "rpc_serialize.h"
 #include "simulation_manager.h"
+#include "start_simulation_config.h"
 
 #include <asio/buffer.hpp>
 #include <asio/co_spawn.hpp>
@@ -16,11 +17,11 @@
 namespace
 {
 
-std::optional<SCS::SimulationId> startSimulationSession()
+std::optional<SCS::SimulationId> startSimulationSession(const SCS::StartSimulationConfig config)
 {
 	try
 	{
-		return SCS::SimulationManager::instance().addSimulation();
+		return SCS::SimulationManager::instance().addSimulation(config);
 	}
 	catch (...)
 	{
@@ -62,9 +63,7 @@ asio::awaitable<void> SCS::RPC::Processor::processRpcMessage(
 {
 	spdlog::info("receive start simulation for client session `{}`", clientId);
 
-	// TODO SCS-32: process json of world state and ruleset.
-
-	const auto simulationId = startSimulationSession();
+	const auto simulationId = startSimulationSession(toProcess.config);
 	if (simulationId)
 	{
 		co_await sendSuccessToClient(clientId, socket, *simulationId);

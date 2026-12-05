@@ -1,8 +1,10 @@
 #ifndef SCS_MAP_BUCKET
 #define SCS_MAP_BUCKET
 
+#include "simulation_definitions.h"
 #include "simulation_map.h"
 
+#include <optional>
 #include <vector>
 
 namespace SCS
@@ -25,6 +27,8 @@ public:
 
 		return bucket;
 	}
+
+	const std::optional<Simulation::SimulationMap> findMap(const MapId mapId) const noexcept;
 
 	const Maps& getMaps() const noexcept { return maps; }
 	void storeMaps(Maps&& toStore) noexcept { maps = std::move(maps); }

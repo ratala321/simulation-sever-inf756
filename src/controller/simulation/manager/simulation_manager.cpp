@@ -12,11 +12,11 @@ SimulationManager::SimulationManager()
 {
 }
 
-SimulationId SimulationManager::addSimulation()
+SimulationId SimulationManager::addSimulation(const SCS::StartSimulationConfig config)
 {
 	std::scoped_lock _{ mutateSimulationsLock };
 
-	runningSimulations.emplace_back();
+	runningSimulations.emplace_back(config);
 
 	return nextSimulationId++;
 }
