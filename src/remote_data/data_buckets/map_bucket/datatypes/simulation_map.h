@@ -1,12 +1,21 @@
 #ifndef SCS_SIMULATION_MAP
 #define SCS_SIMULATION_MAP
 
+#include "tile_type.h"
+#include "grid_configuration.h"
+
+#include <string>
+#include <vector>
+
 namespace SCS::Simulation
 {
 
 struct SimulationMap
 {
-	// TODO SCS-32
+	int32_t id;
+	std::string name;
+	GridConfiguration gridConfig;
+	std::vector<TileType> tiles;
 };
 
 };
