@@ -27,6 +27,7 @@ int run(int argc, char* argv[])
 
 	try
 	{
+		// TODO SCS-45: use default map, otherwise it makes the integration test crash
 		startDataClients();
 	}
 	catch (...)

@@ -1,18 +1,12 @@
 #include "rpc_deserialize.h"
 
 #include "serialization.h"
+#include "json/rpc_serialize_json.h"
 
 #include <type_traits>
 
 namespace SCS::RPC
 {
-
-DeserializationResult deserialize(const ReadRawBuffer msgBuffer)
-{
-	RpcMessageHeader header = deserializeHeader(msgBuffer);
-
-	return deserializeBody(header, msgBuffer + sizeof(header));
-}
 
 RpcMessageHeader deserializeHeader(const ReadRawBuffer headerBuffer) noexcept
 {
@@ -22,7 +16,15 @@ RpcMessageHeader deserializeHeader(const ReadRawBuffer headerBuffer) noexcept
 	return  { .type = static_cast<SCS::RPC::RpcMessageType>(nonEnumType) };
 }
 
-size_t getBodyBufferSize(const RpcMessageType type)
+JsonSizeType deserializeJsonBodySize(const ReadRawBuffer jsonBodySizeBuffer) noexcept
+{
+	SCS::RPC::JsonSizeType jsonSize;
+	SCS::Serialization::deserializeRaw(jsonBodySizeBuffer, jsonSize);
+
+	return jsonSize;
+}
+
+BodyBufferSize getBodyBufferSize(const RpcMessageType type)
 {
 	switch (type)
 	{
@@ -30,26 +32,30 @@ size_t getBodyBufferSize(const RpcMessageType type)
 		return std::is_empty_v<MessageRequestBody<RpcMessageType::idSync>> ? 0 : sizeof(MessageRequestBody<RpcMessageType::idSync>);
 	case RpcMessageType::ping:
 		return std::is_empty_v<MessageRequestBody<RpcMessageType::ping>> ? 0 : sizeof(MessageRequestBody<RpcMessageType::ping>);
+	case RpcMessageType::startSimulation:
+		return json_body_buffer_size{};
 	}
 
 	throw non_supported_message_type_for_deserialization{};
 }
 
-DeserializationResult deserializeBody(const RpcMessageHeader header, const ReadRawBuffer bodyBuffer)
+DeserializationResult deserializeBody(const RpcMessageHeader header, const ReadRawBuffer bodyBuffer, const size_t bodySize)
 {
 	switch (header.type)
 	{
 	case RpcMessageType::idSync:
-		return deserialize<RpcMessageType::idSync>(bodyBuffer);
+		return deserialize<RpcMessageType::idSync>(bodyBuffer, bodySize);
 	case RpcMessageType::ping:
-		return deserialize<RpcMessageType::ping>(bodyBuffer);
+		return deserialize<RpcMessageType::ping>(bodyBuffer, bodySize);
+	case RpcMessageType::startSimulation:
+		return deserialize<RpcMessageType::startSimulation>(bodyBuffer, bodySize);
 	}
 
 	throw non_supported_message_type_for_deserialization{};
 }
 
 template<>
-DeserializationResult deserialize<RpcMessageType::idSync>(const ReadRawBuffer toDeserialize)
+DeserializationResult deserialize<RpcMessageType::idSync>(const ReadRawBuffer toDeserialize, const size_t bufferSize)
 {
 	SCS::ClientIdType clientId;
 	SCS::Serialization::deserializeRaw(toDeserialize, clientId);
@@ -58,9 +64,16 @@ DeserializationResult deserialize<RpcMessageType::idSync>(const ReadRawBuffer to
 }
 
 template<>
-DeserializationResult deserialize<RpcMessageType::ping>(const ReadRawBuffer toDeserialize)
+DeserializationResult deserialize<RpcMessageType::ping>(const ReadRawBuffer toDeserialize, const size_t bufferSize)
 {
 	return PingMessageBody{};
+}
+
+template<>
+DeserializationResult deserialize<RpcMessageType::startSimulation>(const ReadRawBuffer toDeserialize, const size_t bufferSize)
+{
+	const StartSimulationConfig ssc = SCS::RPC::deserializeRpcJsonBody<StartSimulationConfig>(toDeserialize, bufferSize);
+	return StartSimulationRequestBody{ ssc };
 }
 
 };

@@ -41,7 +41,25 @@ struct MockupClientController
 		co_await asio::async_read(socket, asio::buffer(hBuffer));
 
 		const SCS::RPC::RpcMessageHeader header = SCS::RPC::deserializeHeader(hBuffer.data());
-		const auto s = SCS::RPC::getBodyBufferSize(header.type);
+
+			const auto bodyBufferSizeVariant = SCS::RPC::getBodyBufferSize(header.type);
+
+			size_t s = co_await std::visit(
+			SCS::Lang::Visitor{
+				[&](const size_t bodyBufferSize) -> asio::awaitable<size_t> {
+					co_return bodyBufferSize;
+				},
+				[&](const SCS::RPC::json_body_buffer_size _) -> asio::awaitable<size_t> {
+					SCS::RPC::JsonSizeBuffer jb;
+					co_await asio::async_read(socket, asio::buffer(jb));
+
+					SCS::RPC::JsonSizeType jsonSize = SCS::RPC::deserializeJsonBodySize(jb.data());
+
+					co_return static_cast<size_t>(jsonSize);
+				}
+			},
+			bodyBufferSizeVariant
+			);
 
 		SCS::RPC::ReadBuffer buffer;
 		if (s != 0)
@@ -50,7 +68,7 @@ struct MockupClientController
 			co_await asio::async_read(socket, asio::buffer(buffer));
 		}
 
-		co_return SCS::RPC::deserializeBody(header, buffer.data());
+		co_return SCS::RPC::deserializeBody(header, buffer.data(), buffer.size());
 	}
 
 	template<SCS::RPC::RpcMessageType T>

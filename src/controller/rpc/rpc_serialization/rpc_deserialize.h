@@ -6,25 +6,33 @@
 #include "rpc_message_header.h"
 #include "rpc_message_type.h"
 
+#include <variant>
+
 namespace SCS::RPC
 {
 
 struct non_supported_message_type_for_deserialization {};
+struct json_body_buffer_size {};
 
-DeserializationResult deserialize(const ReadRawBuffer msgBuffer);
+using BodyBufferSize = std::variant<size_t, json_body_buffer_size>;
+
 RpcMessageHeader deserializeHeader(const ReadRawBuffer headerBuffer) noexcept;
-DeserializationResult deserializeBody(const RpcMessageHeader header, const ReadRawBuffer bodyBuffer);
+JsonSizeType deserializeJsonBodySize(const ReadRawBuffer jsonBodySizeBuffer) noexcept;
+DeserializationResult deserializeBody(const RpcMessageHeader header, const ReadRawBuffer bodyBuffer, const size_t bodySize);
 
-size_t getBodyBufferSize(const RpcMessageType type);
+BodyBufferSize getBodyBufferSize(const RpcMessageType type);
 
 template<RpcMessageType T>
-DeserializationResult deserialize(const ReadRawBuffer toDeserialize);
+DeserializationResult deserialize(const ReadRawBuffer toDeserialize, const size_t bufferSize);
 
 template<>
-DeserializationResult deserialize<RpcMessageType::idSync>(const ReadRawBuffer toDeserialize);
+DeserializationResult deserialize<RpcMessageType::idSync>(const ReadRawBuffer toDeserialize, const size_t bufferSize);
 
 template<>
-DeserializationResult deserialize<RpcMessageType::ping>(const ReadRawBuffer toDeserialize);
+DeserializationResult deserialize<RpcMessageType::ping>(const ReadRawBuffer toDeserialize, const size_t bufferSize);
+
+template<>
+DeserializationResult deserialize<RpcMessageType::startSimulation>(const ReadRawBuffer toDeserialize, const size_t bufferSize);
 
 };
 

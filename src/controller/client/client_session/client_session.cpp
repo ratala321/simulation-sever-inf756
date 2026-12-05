@@ -5,6 +5,8 @@
 #include "rpc_serialize.h"
 #include "rpc_deserialize.h"
 
+#include "visitor.h"
+
 #include <asio/awaitable.hpp>
 #include <asio/buffer.hpp>
 #include <asio/cancel_after.hpp>
@@ -71,7 +73,25 @@ void SCS::ClientSession::listen()
 
 				SCS::RPC::RpcMessageHeader header = SCS::RPC::deserializeHeader(headerBuff.data());
 
-				const auto bodyBufferSize = SCS::RPC::getBodyBufferSize(header.type);
+				const auto bodyBufferSizeVariant = SCS::RPC::getBodyBufferSize(header.type);
+
+				size_t bodyBufferSize = co_await std::visit(
+					SCS::Lang::Visitor{
+						[&](const size_t bodyBufferSize) -> asio::awaitable<size_t> {
+							co_return bodyBufferSize;
+						},
+						[&](const SCS::RPC::json_body_buffer_size _) -> asio::awaitable<size_t> {
+							SCS::RPC::JsonSizeBuffer jb;
+							co_await asio::async_read(self->socket, asio::buffer(jb));
+
+							SCS::RPC::JsonSizeType jsonSize = SCS::RPC::deserializeJsonBodySize(jb.data());
+
+							co_return static_cast<size_t>(jsonSize);
+						}
+					},
+					bodyBufferSizeVariant
+				);
+
 				SCS::RPC::ReadBuffer bodyBuffer;
 				if (bodyBufferSize != 0)
 				{
@@ -79,9 +99,11 @@ void SCS::ClientSession::listen()
 
 					co_await asio::async_read(self->socket, asio::buffer(bodyBuffer));
 				}
-				SCS::RPC::DeserializationResult dr = SCS::RPC::deserializeBody(header, bodyBuffer.data());
+
+				SCS::RPC::DeserializationResult dr = SCS::RPC::deserializeBody(header, bodyBuffer.data(), bodyBuffer.size());
 
 				self->channel.try_send(asio::error_code{}, std::move(dr));
+
 			}
 		},
 		[self = shared_from_this()](std::exception_ptr e)

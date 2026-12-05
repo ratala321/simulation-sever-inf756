@@ -3,6 +3,7 @@
 
 #include "rpc_message_type.h"
 #include "client_id.h"
+#include "start_simulation_config.h"
 
 #include <cstdint>
 #include <variant>
@@ -30,8 +31,10 @@ using PingMessageBody = MessageRequestBody<RpcMessageType::ping>;
 template<>
 struct MessageRequestBody<RpcMessageType::startSimulation>
 {
-	uint32_t sizeOfJson;
-	std::vector<uint8_t> jsonRawBytes;
+	MessageRequestBody<RpcMessageType::startSimulation>(StartSimulationConfig config) : config{ config }
+	{ }
+
+	StartSimulationConfig config;
 };
 using StartSimulationRequestBody = MessageRequestBody<RpcMessageType::startSimulation>;
 
