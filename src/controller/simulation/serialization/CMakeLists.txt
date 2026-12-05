@@ -1,0 +1,9 @@
+add_library(simulation_datatype_serialization_json STATIC
+	simulation_datatype_serialization_json.h
+	simulation_datatype_serialization_json.cpp
+)
+
+target_include_directories(simulation_datatype_serialization_json PUBLIC .)
+
+target_link_libraries(simulation_datatype_serialization_json PUBLIC simulation_datatype)
+target_link_libraries(simulation_datatype_serialization_json PUBLIC nlohmann_json::nlohmann_json)

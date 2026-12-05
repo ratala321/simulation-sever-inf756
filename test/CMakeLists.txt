@@ -18,6 +18,7 @@ add_executable(unit_tests
     map_client_test.cpp
     simulation_map_serialization_test.cpp
     json_binary_serialization_test.cpp
+    simulation_datatype_serialization_json_test.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
@@ -29,6 +30,7 @@ target_link_libraries(unit_tests PRIVATE
     map_client
     simulation_map_serialization
     rpc_serialization_json
+    simulation_datatype_serialization_json
     gtest_main
     spdlog::spdlog
     nlohmann_json::nlohmann_json
