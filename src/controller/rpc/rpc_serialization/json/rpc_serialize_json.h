@@ -9,10 +9,13 @@
 
 #include <string>
 
-namespace SCS::RPC
+namespace SCS
 {
 	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(StartSimulationConfig, mapId, rulesetId)
+};
 
+namespace SCS::RPC
+{
 	template <class T>
 	T deserializeRpcJsonBody(const ReadRawBuffer buffer, const size_t bufferSize)
 	{

@@ -8,6 +8,7 @@
 #include <vector>
 
 using namespace SCS::RPC;
+using namespace SCS;
 
 namespace
 {

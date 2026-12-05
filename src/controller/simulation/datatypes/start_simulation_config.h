@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-namespace SCS::RPC
+namespace SCS
 {
 	struct StartSimulationConfig
 	{

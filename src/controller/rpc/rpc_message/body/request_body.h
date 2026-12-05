@@ -31,10 +31,10 @@ using PingMessageBody = MessageRequestBody<RpcMessageType::ping>;
 template<>
 struct MessageRequestBody<RpcMessageType::startSimulation>
 {
-	MessageRequestBody<RpcMessageType::startSimulation>(StartSimulationConfig config) : config{ config }
+	MessageRequestBody<RpcMessageType::startSimulation>(SCS::StartSimulationConfig config) : config{ config }
 	{ }
 
-	StartSimulationConfig config;
+	SCS::StartSimulationConfig config;
 };
 using StartSimulationRequestBody = MessageRequestBody<RpcMessageType::startSimulation>;
 

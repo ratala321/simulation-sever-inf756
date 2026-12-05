@@ -72,7 +72,9 @@ DeserializationResult deserialize<RpcMessageType::ping>(const ReadRawBuffer toDe
 template<>
 DeserializationResult deserialize<RpcMessageType::startSimulation>(const ReadRawBuffer toDeserialize, const size_t bufferSize)
 {
-	const StartSimulationConfig ssc = SCS::RPC::deserializeRpcJsonBody<StartSimulationConfig>(toDeserialize, bufferSize);
+	const SCS::StartSimulationConfig ssc =
+		SCS::RPC::deserializeRpcJsonBody<SCS::StartSimulationConfig>(toDeserialize, bufferSize);
+
 	return StartSimulationRequestBody{ ssc };
 }
 
