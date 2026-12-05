@@ -16,7 +16,9 @@ add_executable(unit_tests
     integration_test.cpp
     serialization.cpp
     map_client_test.cpp
+    simulation_map_serialization_test.cpp
 )
+
 target_link_libraries(unit_tests PRIVATE
     simulation_server
     controller
@@ -24,8 +26,10 @@ target_link_libraries(unit_tests PRIVATE
     lang
     serialization
     map_client
+    simulation_map_serialization
     gtest_main
     spdlog::spdlog
+    nlohmann_json::nlohmann_json
 )
 
 copy_openssl_dlls(unit_tests)
