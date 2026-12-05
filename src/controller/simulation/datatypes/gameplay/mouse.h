@@ -1,0 +1,40 @@
+#ifndef SCS_SIMULATION_GAMEPLAY_MOUSE
+#define SCS_SIMULATION_GAMEPLAY_MOUSE
+
+#include "position2d.h"
+
+#include <optional>
+
+namespace SCS
+{
+
+enum class AiAlgorithm : int32_t
+{
+	random = 0,
+	rightWall = 1,
+};
+
+struct MouseState
+{
+	int32_t hunger;
+	int32_t sanity;
+	bool alive;
+};
+
+struct ContextualState
+{
+	std::optional<bool> fight;
+};
+
+struct Mouse
+{
+	int32_t id;
+	MouseState state;
+	Position position;
+	std::optional<ContextualState> contextualState;
+	AiAlgorithm aiAlgorithm;
+};
+
+};
+
+#endif // !SCS_SIMULATION_GAMEPLAY_MOUSE
