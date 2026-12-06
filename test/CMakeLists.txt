@@ -28,6 +28,7 @@ target_link_libraries(unit_tests PRIVATE
     lang
     serialization
     map_client
+    simulation_ai_client
     simulation_map_serialization
     rpc_serialization_json
     simulation_datatype_serialization_json

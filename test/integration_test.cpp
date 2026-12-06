@@ -84,9 +84,6 @@ struct MockupClientController
 
 struct MockupClientContext
 {
-	using Resolver = asio::ip::tcp::resolver;
-	using Endpoint = asio::ip::tcp::resolver::results_type;
-
 	MockupClientContext(const char* argv[])
 		: resolver(context), endpoint(resolver.resolve(argv[0], argv[1])), signals(context, SIGINT, SIGTERM)
 	{
@@ -112,8 +109,8 @@ struct MockupClientContext
 
 	asio::io_context context;
 	asio::signal_set signals;
-	Resolver resolver;
-	Endpoint endpoint;
+	SCS::ResolverTCP resolver;
+	SCS::ClientEndpointTCP endpoint;
 };
 
 void runServer()

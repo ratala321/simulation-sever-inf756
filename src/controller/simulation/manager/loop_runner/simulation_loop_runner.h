@@ -4,6 +4,7 @@
 #include "simulation_session.h"
 
 #include <mutex>
+#include <optional>
 #include <vector>
 
 namespace SCS

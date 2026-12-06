@@ -52,6 +52,7 @@ void SimulationSession::update()
 	save the updated state to json || mark myself as sendable to client
 		-> send to manager
 	*/
+	return;
 	if (auto sink = simResponseSink.lock())
 	{
 		std::vector<Mouse> mice;

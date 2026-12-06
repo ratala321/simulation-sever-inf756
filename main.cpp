@@ -1,5 +1,7 @@
 #include "src/controller/controller.h"
+
 #include "map_client.h"
+#include "sim_ai_client.h"
 
 #include <asio/awaitable.hpp>
 #include <asio/co_spawn.hpp>
@@ -36,6 +38,8 @@ int run(int argc, char* argv[])
 	}
 
 	startController(argc, argv);
+	// TODO SCS-51: run a SimulationAIClient into its own context ? or reuse main.
+	//		based yourself on MockupClient in the tests !
 
 	return 0;
 }
@@ -83,6 +87,25 @@ void startDataClients()
 void startController(int argc, char* argv[])
 {
 	asio::io_context ioMainContext;
+
+	SCS::SimulationAiClientInstance& aiClientHolder = SCS::SimulationAiClientInstance::get();
+	
+	try
+	{
+		aiClientHolder.client = SCS::SimulationAiClient{ ioMainContext };
+		SCS::ResolverTCP resolver{ ioMainContext };
+		aiClientHolder.client->connect({resolver.resolve("127.0.0.1", "5013")});
+		asio::co_spawn(
+			ioMainContext,
+			aiClientHolder.client->listenToAiServer(),
+			asio::detached
+		);
+	}
+	catch (...)
+	{
+		spdlog::error("Failed to listen to simulation ai server.");
+		throw;
+	}
 
 	SCS::Controller& controller = SCS::Controller::start(SCS::ControllerInitParams{ argc, argv, ioMainContext });
 
