@@ -1,6 +1,7 @@
 #ifndef SCS_SIMULATION_MANAGER
 #define SCS_SIMULATION_MANAGER
 
+#include "client_id.h"
 #include "simulation_definitions.h"
 #include "simulation_session.h"
 #include "start_simulation_config.h"
@@ -29,7 +30,7 @@ public:
 		return instance;
 	}
 
-	SimulationId addSimulation(const SCS::StartSimulationConfig config);
+	SimulationId addSimulation(const SCS::ClientIdType clientId, const SCS::StartSimulationConfig config);
 
 private:
 	constinit static inline SimulationId nextSimulationId = 0;

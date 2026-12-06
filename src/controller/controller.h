@@ -2,6 +2,7 @@
 #define SCS_CONTROLLER
 
 #include "client_session.h"
+#include "client_session_owner.h"
 
 #include <asio/awaitable.hpp>
 #include <asio/io_context.hpp>
@@ -27,7 +28,7 @@ public:
 	asio::io_context& ioContext;
 };
 
-class Controller
+class Controller : public ClientSessionOwner
 {
 public:
 	using Acceptor = asio::ip::tcp::acceptor;
@@ -52,7 +53,7 @@ public:
 
 	asio::awaitable<void> start();
 
-	std::shared_ptr<ClientSession> getClientSession(const ClientIdType clientId);
+	std::shared_ptr<SCS::SimResponseSink> getClientSession(const ClientIdType clientId) final;
 
 private:
 	static inline std::unique_ptr<Controller> instance = nullptr;

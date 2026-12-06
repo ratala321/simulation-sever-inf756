@@ -5,5 +5,8 @@ add_library(simulation_session OBJECT
 
 target_include_directories(simulation_session PUBLIC .)
 
-target_link_libraries(simulation_session PUBLIC simulation_datatype)
-target_link_libraries(simulation_session PRIVATE map_bucket)
+add_subdirectory(sim_response_sink)
+target_link_libraries(simulation_session PUBLIC sim_response_sink)
+
+target_link_libraries(simulation_session PUBLIC simulation_datatype client_datatype network_interface)
+target_link_libraries(simulation_session PRIVATE map_bucket client_session_owner)

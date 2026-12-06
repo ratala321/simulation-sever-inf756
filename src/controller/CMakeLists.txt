@@ -6,7 +6,7 @@ add_library(controller STATIC
 target_include_directories(controller PUBLIC .)
 
 add_subdirectory(client)
-target_link_libraries(controller PUBLIC client_session)
+target_link_libraries(controller PUBLIC client_session client_session_owner)
 
 add_subdirectory(rpc)
 

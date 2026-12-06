@@ -5,6 +5,7 @@
 #include "message_channel.h"
 #include "network_definitions.h"
 #include "socket_owner.h"
+#include "sim_response_sink.h"
 
 #include <atomic>
 #include <cstdint>
@@ -13,7 +14,7 @@
 namespace SCS
 {
 
-class ClientSession : public std::enable_shared_from_this<ClientSession>, public SCS::SocketOwner
+class ClientSession : public std::enable_shared_from_this<ClientSession>, public SCS::SocketOwner, public SCS::SimResponseSink
 {
 public:
 	explicit ClientSession(SocketTCP socket) noexcept;
@@ -25,7 +26,7 @@ public:
 	void start();
 	void listen();
 
-	void enqueue(const RPC::SimulationResponse simResponse);
+	void sendSimResponse(const RPC::SimulationResponse toSend) final;
 
 	ClientIdType getClientId() const noexcept { return clientId; }
 

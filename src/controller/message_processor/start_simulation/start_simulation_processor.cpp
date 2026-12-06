@@ -17,11 +17,11 @@
 namespace
 {
 
-std::optional<SCS::SimulationId> startSimulationSession(const SCS::StartSimulationConfig config)
+std::optional<SCS::SimulationId> startSimulationSession(const SCS::ClientIdType clientId, const SCS::StartSimulationConfig config)
 {
 	try
 	{
-		return SCS::SimulationManager::instance().addSimulation(config);
+		return SCS::SimulationManager::instance().addSimulation(clientId, config);
 	}
 	catch (...)
 	{
@@ -63,7 +63,7 @@ asio::awaitable<void> SCS::RPC::Processor::processRpcMessage(
 {
 	spdlog::info("receive start simulation for client session `{}`", clientId);
 
-	const auto simulationId = startSimulationSession(toProcess.config);
+	const auto simulationId = startSimulationSession(clientId, toProcess.config);
 	if (simulationId)
 	{
 		co_await sendSuccessToClient(clientId, socket, *simulationId);
