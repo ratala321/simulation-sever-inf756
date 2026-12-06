@@ -30,9 +30,9 @@ void SCS::ClientSession::start()
 		{
 			while (self->socket.is_open())
 			{
-				SCS::RPC::DeserializationResult dr = co_await self->channel.async_receive(asio::use_awaitable);
+				SCS::ChannelContent content = co_await self->channel.async_receive(asio::use_awaitable);
 
-				co_await SCS::MessageDispatcher::registerMessage({ .client = self, .clientId = self->clientId, .socket = self->socket, .message = dr });
+				co_await SCS::MessageDispatcher::registerMessage({ .client = self, .clientId = self->clientId, .socket = self->socket, .message = std::move(content) });
 			}
 		},
 		[self = shared_from_this()](std::exception_ptr e)
@@ -124,4 +124,9 @@ void SCS::ClientSession::listen()
 			}
 		}
 	);
+}
+
+void SCS::ClientSession::enqueue(const SCS::RPC::SimulationResponse simResponse)
+{
+	channel.try_send(asio::error_code{}, std::move(simResponse));
 }

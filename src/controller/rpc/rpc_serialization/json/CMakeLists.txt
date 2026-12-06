@@ -5,5 +5,5 @@ add_library(rpc_serialization_json OBJECT
 
 target_include_directories(rpc_serialization_json PUBLIC .)
 
-target_link_libraries(rpc_serialization_json PUBLIC rpc_message)
+target_link_libraries(rpc_serialization_json PUBLIC rpc_message simulation_datatype_serialization_json)
 target_link_libraries(rpc_serialization_json PUBLIC nlohmann_json::nlohmann_json)

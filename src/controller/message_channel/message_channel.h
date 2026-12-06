@@ -7,7 +7,8 @@
 
 namespace SCS
 {
-	using MessageChannel = asio::experimental::channel<void(asio::error_code, SCS::RPC::DeserializationResult)>;
+	using ChannelContent = std::variant<SCS::RPC::DeserializationResult, SCS::RPC::SimulationResponse>;
+	using MessageChannel = asio::experimental::channel<void(asio::error_code, ChannelContent)>;
 };
 
 #endif // !SCS_MESSAGE_CHANNEL
