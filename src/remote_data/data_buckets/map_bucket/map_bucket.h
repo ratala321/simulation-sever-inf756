@@ -31,7 +31,7 @@ public:
 	const std::optional<Simulation::SimulationMap> findMap(const MapId mapId) const noexcept;
 
 	const Maps& getMaps() const noexcept { return maps; }
-	void storeMaps(Maps&& toStore) noexcept { maps = std::move(maps); }
+	void storeMaps(Maps&& toStore) noexcept { maps = std::move(toStore); }
 
 private:
 	Maps maps;
