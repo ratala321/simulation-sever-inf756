@@ -126,7 +126,7 @@ void SCS::ClientSession::listen()
 	);
 }
 
-void SCS::ClientSession::enqueue(const SCS::RPC::SimulationResponse simResponse)
+void SCS::ClientSession::sendSimResponse(const RPC::SimulationResponse toSend)
 {
-	channel.try_send(asio::error_code{}, std::move(simResponse));
+	channel.try_send(asio::error_code{}, std::move(toSend));
 }

@@ -1,0 +1,7 @@
+add_library(client_session_owner INTERFACE
+	client_session_owner.h
+)
+
+target_include_directories(client_session_owner INTERFACE .)
+
+target_link_libraries(client_session_owner INTERFACE sim_response_sink client_datatype)

@@ -18,7 +18,7 @@ asio::ip::port_type SCS::ControllerInitParams::evaluatePortNumber(const int argc
 }
 
 SCS::Controller::Controller(const ControllerInitParams init)
-	: acceptor{ init.ioContext, init.endpoint }
+	: SCS::ClientSessionOwner(this), acceptor{ init.ioContext, init.endpoint }
 {
 }
 
@@ -36,7 +36,7 @@ asio::awaitable<void> SCS::Controller::start()
 	}
 }
 
-std::shared_ptr<SCS::ClientSession> SCS::Controller::getClientSession(const ClientIdType clientId)
+std::shared_ptr<SCS::SimResponseSink> SCS::Controller::getClientSession(const SCS::ClientIdType clientId)
 {
 	auto it = std::find_if(std::begin(activeClientSessions), std::end(activeClientSessions),
 		[clientId](const auto& candidate) { return candidate->getClientId() == clientId; }

@@ -1,4 +1,5 @@
 #include "simulation_session.h"
+#include "client_session_owner.h"
 #include "map_bucket.h"
 
 namespace SCS
@@ -15,8 +16,18 @@ Simulation::SimulationMap findMap(MapId mapId)
 	return *optMap;
 }
 
-SimulationSession::SimulationSession(const StartSimulationConfig config)
-	: map{ findMap(config.mapId) }, rulesetId{ config.rulesetId }
+std::weak_ptr<SCS::SimResponseSink> findClientSession(const ClientIdType clientId)
+{
+	if (auto* csOwner = SCS::ClientSessionOwner::get())
+	{
+		return csOwner->getClientSession(clientId);
+	}
+
+	throw cant_find_sim_response_sink{};
+}
+
+SimulationSession::SimulationSession(const ClientIdType clientId, const StartSimulationConfig config)
+	: map{ findMap(config.mapId) }, rulesetId{ config.rulesetId }, clientSession{ findClientSession(clientId) }
 {
 }
 
