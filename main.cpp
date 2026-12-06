@@ -84,7 +84,7 @@ void startController(int argc, char* argv[])
 {
 	asio::io_context ioMainContext;
 
-	SCS::Controller controller{ SCS::ControllerInitParams{ argc, argv, ioMainContext } };
+	SCS::Controller& controller = SCS::Controller::start(SCS::ControllerInitParams{ argc, argv, ioMainContext });
 
 	asio::co_spawn(
 		ioMainContext,
