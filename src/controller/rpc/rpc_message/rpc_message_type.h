@@ -14,6 +14,8 @@ enum class RpcMessageType : uint16_t
 	ping = 1,
 	// Sent from client to start a simulation. The configuration of the simulation is specified in the body.
 	startSimulation = 2,
+	// Sent from simulation session on every simulation step (tick).
+	simulationResponse = 3,
 };
 
 };

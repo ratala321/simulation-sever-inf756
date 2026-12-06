@@ -24,7 +24,7 @@ public:
 private:
 	Simulation::SimulationMap map;
 	RulesetId rulesetId;
-	std::weak_ptr<SCS::SimResponseSink> clientSession;
+	std::weak_ptr<SCS::SimResponseSink> simResponseSink;
 };
 
 };

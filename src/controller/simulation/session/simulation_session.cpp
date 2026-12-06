@@ -27,7 +27,7 @@ std::weak_ptr<SCS::SimResponseSink> findClientSession(const ClientIdType clientI
 }
 
 SimulationSession::SimulationSession(const ClientIdType clientId, const StartSimulationConfig config)
-	: map{ findMap(config.mapId) }, rulesetId{ config.rulesetId }, clientSession{ findClientSession(clientId) }
+	: map{ findMap(config.mapId) }, rulesetId{ config.rulesetId }, simResponseSink{ findClientSession(clientId) }
 {
 }
 
@@ -52,6 +52,16 @@ void SimulationSession::update()
 	save the updated state to json || mark myself as sendable to client
 		-> send to manager
 	*/
+	if (auto sink = simResponseSink.lock())
+	{
+		std::vector<Mouse> mice;
+		Mouse m{ .id = 109, .state = { .hunger = 100, .sanity = 50, .alive = true }, .position = { 0, 0 },.contextualState = {}, .aiAlgorithm = AiAlgorithm::random };
+		mice.push_back(std::move(m));
+		WorldObject w{ .id = 987, .type = WorldObjectType::Cheese, .position = { 1, 1 } };
+		std::vector<WorldObject> objects;
+		objects.push_back(std::move(w));
+		sink->sendSimResponse({.mapId = 0, .mice = std::move(mice), .objects = std::move(objects)});
+	}
 }
 
 };
