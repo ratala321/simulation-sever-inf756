@@ -25,6 +25,10 @@ public:
 	void start();
 	void listen();
 
+	void enqueue(const RPC::SimulationResponse simResponse);
+
+	ClientIdType getClientId() const noexcept { return clientId; }
+
 private:
 	constinit static inline std::atomic<SCS::ClientIdType> clientIdCounter{ 0 };
 

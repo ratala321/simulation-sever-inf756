@@ -39,4 +39,10 @@ WriteBuffer serialize(const StartSimulationResponseBody& toSerialize)
 	return SCS::RPC::serializeRpcJsonBody(toSerialize, RpcMessageType::startSimulation);
 }
 
+template<>
+WriteBuffer serialize(const SimulationResponse& toSerialize)
+{
+	return SCS::RPC::serializeRpcJsonBody(toSerialize, RpcMessageType::startSimulation);
+}
+
 };

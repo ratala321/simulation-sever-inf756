@@ -5,6 +5,7 @@
 #include "network_definitions.h"
 #include "socket_owner.h"
 #include "rpc_message_body.h"
+#include "message_channel.h"
 
 #include <asio/awaitable.hpp>
 
@@ -18,7 +19,7 @@ struct MessageData
 	std::shared_ptr <SCS::SocketOwner> client;
 	ClientIdType clientId;
 	SCS::SocketTCP& socket;
-	const SCS::RPC::DeserializationResult& message;
+	ChannelContent message;
 };
 
 asio::awaitable<void> registerMessage(MessageData toRegister);

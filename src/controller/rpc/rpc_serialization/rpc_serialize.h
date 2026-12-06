@@ -46,6 +46,9 @@ WriteBuffer serialize(const PingMessageBody& toSerialize);
 template<>
 WriteBuffer serialize(const StartSimulationResponseBody& toSerialize);
 
+template<>
+WriteBuffer serialize(const SimulationResponse& toSerialize);
+
 };
 
 #endif // !SCS_RPC_SERIALIZE

@@ -52,6 +52,8 @@ public:
 
 	asio::awaitable<void> start();
 
+	std::shared_ptr<ClientSession> getClientSession(const ClientIdType clientId);
+
 private:
 	static inline std::unique_ptr<Controller> instance = nullptr;
 

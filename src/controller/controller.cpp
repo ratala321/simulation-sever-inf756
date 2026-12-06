@@ -4,6 +4,8 @@
 
 #include <spdlog/spdlog.h>
 
+#include <algorithm>
+
 asio::ip::port_type SCS::ControllerInitParams::evaluatePortNumber(const int argc, char* argv[]) const
 {
 	if (argc == 1)
@@ -32,4 +34,18 @@ asio::awaitable<void> SCS::Controller::start()
 		session->start();
 		session->listen();
 	}
+}
+
+std::shared_ptr<SCS::ClientSession> SCS::Controller::getClientSession(const ClientIdType clientId)
+{
+	auto it = std::find_if(std::begin(activeClientSessions), std::end(activeClientSessions),
+		[clientId](const auto& candidate) { return candidate->getClientId() == clientId; }
+	);
+
+	if (it == std::end(activeClientSessions))
+	{
+		return nullptr;
+	}
+
+	return *it;
 }

@@ -1,0 +1,9 @@
+add_library(simulation_response_processor OBJECT
+	sim_response_processor.h
+	sim_response_processor.cpp
+)
+
+target_include_directories(simulation_response_processor PUBLIC .)
+
+target_link_libraries(simulation_response_processor PUBLIC client_datatype network_definitions network_interface rpc)
+target_link_libraries(simulation_response_processor PRIVATE spdlog::spdlog)

@@ -8,6 +8,7 @@
 #include "start_simulation_config.h"
 
 #include "serialization.h"
+#include "simulation_datatype_serialization_json.h"
 
 #include <nlohmann/json.hpp>
 
@@ -22,6 +23,7 @@ namespace SCS
 namespace SCS::RPC
 {
 	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(StartSimulationResponseBody, simulationId, isStarted)
+	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(SimulationResponse, mapId, mice, objects)
 
 	template <class T>
 	T deserializeRpcJsonBody(const ReadRawBuffer buffer, const size_t bufferSize)
