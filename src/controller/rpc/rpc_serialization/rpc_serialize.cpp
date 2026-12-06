@@ -1,6 +1,7 @@
 #include "rpc_serialize.h"
 
 #include "serialization.h"
+#include "json/rpc_serialize_json.h"
 
 namespace SCS::RPC
 {
@@ -35,17 +36,7 @@ WriteBuffer serialize(const PingMessageBody& toSerialize)
 template<>
 WriteBuffer serialize(const StartSimulationResponseBody& toSerialize)
 {
-	using RawEnumType = std::underlying_type_t<RpcMessageType>;
-
-	static constexpr size_t sizeOfBuffer =
-		sizeof(RpcMessageType::startSimulation) + sizeof(StartSimulationResponseBody::isStarted) + sizeof(StartSimulationResponseBody::simulationId);
-	uint8_t buffer[sizeOfBuffer];
-
-	auto temp = SCS::Serialization::serializeRaw(buffer, static_cast<RawEnumType>(RpcMessageType::startSimulation));
-	temp = SCS::Serialization::serializeRaw(temp, toSerialize.simulationId);
-	SCS::Serialization::serializeRaw(temp, toSerialize.isStarted);
-
-	return { buffer, buffer + sizeOfBuffer };
+	return SCS::RPC::serializeRpcJsonBody(toSerialize, RpcMessageType::startSimulation);
 }
 
 };
