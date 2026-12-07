@@ -2,6 +2,7 @@
 #define SCS_SIMULATION_CLOCK
 
 #include <chrono>
+#include <cstddef>
 
 namespace SCS
 {
@@ -9,36 +10,51 @@ namespace SCS
 class SimulationClock
 {
 public:
-	using TimeStamp = std::chrono::system_clock::time_point;
+	using Clock = std::chrono::steady_clock;
+	using TimeStamp = Clock::time_point;
 	using Milliseconds = std::chrono::milliseconds;
 
-	SimulationClock(const size_t maxSimTimeMs, const size_t simIntervalMs)
-		: maxSimTime{ Milliseconds(maxSimTimeMs) }, simInterval{ Milliseconds(simIntervalMs) }
-	{}
+	SimulationClock(const std::size_t maxSimTimeMs, const std::size_t simIntervalMs)
+		: maxSimTime{ Milliseconds(maxSimTimeMs) }
+		, simInterval{ Milliseconds(simIntervalMs) }
+	{
+		reset();
+	}
 
 	static TimeStamp getTimeStamp() noexcept
 	{
-		return std::chrono::system_clock::now();
+		return Clock::now();
+	}
+
+	void reset() noexcept
+	{
+		const auto now = getTimeStamp();
+		initialTimeStamp = now;
+		lastTimeStamp = now;
+		currentInterval = Milliseconds::zero();
 	}
 
 	void updateTimeStamp() noexcept
 	{
-		auto current = getTimeStamp();
-		const auto delta = std::chrono::duration_cast<Milliseconds>(current - lastTimeStamp);
-		currentInterval += delta;
-		lastTimeStamp = current;
-	}
-
-	void saveTimeStamp(const TimeStamp toSave) noexcept
-	{
-		lastTimeStamp = toSave;
+		const auto current = getTimeStamp();
+		if (current > lastTimeStamp)
+		{
+			const auto delta = std::chrono::duration_cast<Milliseconds>(current - lastTimeStamp);
+			currentInterval += delta;
+			lastTimeStamp = current;
+		}
 	}
 
 	bool shouldRunSim() noexcept
 	{
-		if (currentInterval >= simInterval && not hasReachedMaxSimTime())
+		if (hasReachedMaxSimTime() || simInterval <= Milliseconds::zero())
 		{
-			currentInterval = Milliseconds::zero();
+			return false;
+		}
+
+		if (currentInterval >= simInterval)
+		{
+			currentInterval -= simInterval;
 			return true;
 		}
 
@@ -47,17 +63,21 @@ public:
 
 	bool hasReachedMaxSimTime() const noexcept
 	{
-		const auto delta = std::chrono::duration_cast<Milliseconds>(lastTimeStamp - initialTimeStamp).count();
-		
-		return delta >= maxSimTime.count();
+		const auto elapsed = std::chrono::duration_cast<Milliseconds>(lastTimeStamp - initialTimeStamp);
+		return elapsed >= maxSimTime;
+	}
+
+	Milliseconds elapsedSimTime() const noexcept
+	{
+		return std::chrono::duration_cast<Milliseconds>(lastTimeStamp - initialTimeStamp);
 	}
 
 private:
-	TimeStamp initialTimeStamp = getTimeStamp();
-	TimeStamp lastTimeStamp = getTimeStamp();
-	Milliseconds maxSimTime;
-	Milliseconds simInterval;
-	Milliseconds currentInterval = Milliseconds::zero();
+	TimeStamp initialTimeStamp{};
+	TimeStamp lastTimeStamp{};
+	Milliseconds maxSimTime{ Milliseconds::zero() };
+	Milliseconds simInterval{ Milliseconds::zero() };
+	Milliseconds currentInterval{ Milliseconds::zero() };
 };
 
 };

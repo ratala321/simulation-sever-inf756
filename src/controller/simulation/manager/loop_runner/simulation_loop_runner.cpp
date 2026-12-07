@@ -1,6 +1,8 @@
 #include "simulation_loop_runner.h"
 #include "sim_ai_response.h"
 
+#include <spdlog/spdlog.h>
+
 namespace SCS
 {
 
@@ -8,6 +10,8 @@ void SimulationLoopRunner::operator()()
 {
 	while (true)
 	{
+		std::this_thread::sleep_for(std::chrono::milliseconds(16));
+
 		std::unique_lock ul(mutateSimulationsLock, std::try_to_lock);
 		if (not ul.owns_lock()) { continue; }
 
@@ -16,14 +20,24 @@ void SimulationLoopRunner::operator()()
 		if (not aiClient) { continue; }
 
 		auto simsToRun = getSimsToRun();
+		if (simsToRun.size() == 0) { continue; }
 		// TODO SCS-28: getSimToDestroy
 
 		nlohmann::json aiResponseJson = sendAiRequest(simsToRun, aiClient);
-		std::vector<SCS::SimulationAiResponse> simAiResponse = aiResponseJson;
+		std::vector<std::vector<SCS::Decision>> simAiResponse;
+		try
+		{
+			 simAiResponse = aiResponseJson;
+		}
+		catch (...)
+		{
+			spdlog::warn("Failed to parse aiResponseJson.");
+			continue;
+		}
 
 		for (size_t i = 0; i < simAiResponse.size() && i < simsToRun.size(); ++i)
 		{
-			simsToRun[i]->update(simAiResponse[i].decisions);
+			simsToRun[i]->update(simAiResponse[i]);
 		}
 
 		for (auto& s : simsToRun)

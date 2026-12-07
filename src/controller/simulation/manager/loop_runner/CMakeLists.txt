@@ -6,5 +6,5 @@ add_library(simulation_loop_runner OBJECT
 target_include_directories(simulation_loop_runner PUBLIC .)
 
 target_link_libraries(simulation_loop_runner PUBLIC simulation_session simulation_ai_client)
-target_link_libraries(simulation_loop_runner PRIVATE simulation_ai_client)
+target_link_libraries(simulation_loop_runner PRIVATE simulation_ai_client spdlog::spdlog)
 
