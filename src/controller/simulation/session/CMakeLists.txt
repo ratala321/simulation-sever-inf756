@@ -5,6 +5,9 @@ add_library(simulation_session OBJECT
 
 target_include_directories(simulation_session PUBLIC .)
 
+add_subdirectory(gameplay)
+target_link_libraries(simulation_session PRIVATE simulation_gameplay)
+
 add_subdirectory(sim_clock)
 target_link_libraries(simulation_session PUBLIC simulation_clock)
 

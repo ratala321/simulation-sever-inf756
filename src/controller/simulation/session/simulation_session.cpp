@@ -1,6 +1,7 @@
 #include "simulation_session.h"
 #include "client_session_owner.h"
 #include "map_bucket.h"
+#include "initial_placement_algo.h"
 
 namespace SCS
 {
@@ -29,7 +30,9 @@ std::weak_ptr<SCS::SimResponseSink> findClientSession(const ClientIdType clientI
 SimulationSession::SimulationSession(const ClientIdType clientId, const StartSimulationConfig config)
 	: map{ findMap(config.mapId) }, rulesetId{ config.rulesetId }, simResponseSink{ findClientSession(clientId) }
 {
-	// TODO SCS-13: place mice and objects randomly
+	mice.resize(5);
+	objects.resize(5);
+	SCS::placeMiceAndCheese(map, mice, objects);
 }
 
 
