@@ -3,6 +3,7 @@
 #include "map_bucket.h"
 
 #include "initial_placement_algo.h"
+#include "mouse_interact_system.h"
 #include "mouse_move_system.h"
 
 namespace SCS
@@ -45,15 +46,13 @@ SimulationAiRequest SimulationSession::getAiRequest() const
 
 void SimulationSession::update(const std::vector<SCS::Decision>& decisions)
 {
-	/*
-	call each gameplay system (fight, move, eat) in order.
-	*/
 	for (const auto& d : decisions)
 	{
 		auto mouseIterator = std::find_if(std::begin(mice), std::end(mice), [mouseId = d.mouseId](const auto& mouse) { return mouse.id == mouseId; });
 		if (mouseIterator != std::end(mice))
 		{
 			MouseMoveSystem::operator()(map, *mouseIterator, d);
+
 			if (const std::optional<ContextualState>& context = mouseIterator->contextualState; context.has_value())
 			{
 				if (context->foundExit)
@@ -62,10 +61,10 @@ void SimulationSession::update(const std::vector<SCS::Decision>& decisions)
 					continue;
 				}
 			}
+
+			MouseInteractSystem::operator()(*mouseIterator, d, objects);
 		}
 	}
-
-	return;
 }
 
 void SimulationSession::sendSimStateToSink()
