@@ -24,6 +24,7 @@ struct MouseState
 struct ContextualState
 {
 	std::optional<bool> fight;
+	bool foundExit = false;
 };
 
 struct Mouse
