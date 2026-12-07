@@ -1,5 +1,5 @@
 #include "simulation_loop_runner.h"
-#include "sim_ai_client.h"
+#include "sim_ai_response.h"
 
 namespace SCS
 {
@@ -15,27 +15,54 @@ void SimulationLoopRunner::operator()()
 
 		if (not aiClient) { continue; }
 
-		std::vector<Mouse> mice;
-		Mouse m{ .id = 109, .state = { .hunger = 100, .sanity = 50, .alive = true }, .position = { 0, 0 },.contextualState = {}, .aiAlgorithm = AiAlgorithm::random };
-		mice.push_back(std::move(m));
-		WorldObject w{ .id = 987, .type = WorldObjectType::Cheese, .position = { 1, 1 } };
-		std::vector<WorldObject> objects;
-		objects.push_back(std::move(w));
-		aiClient->sendAiRequest({
-			SCS::SimulationAiRequest{ .mapId = 111, .mice = mice, .objects = objects },
-			SCS::SimulationAiRequest{ .mapId = 222, .mice = mice, .objects = objects },
-			SCS::SimulationAiRequest{ .mapId = 333, .mice = mice, .objects = objects }
-		});
+		auto simsToRun = getSimsToRun();
+		// TODO SCS-28: getSimToDestroy
 
-		auto j = aiClient->waiter.Wait();
+		nlohmann::json aiResponseJson = sendAiRequest(simsToRun, aiClient);
+		std::vector<SCS::SimulationAiResponse> simAiResponse = aiResponseJson;
 
-		// need to wait for ai response
-
-		for (auto& s : simulations)
+		for (size_t i = 0; i < simAiResponse.size() && i < simsToRun.size(); ++i)
 		{
-			s.update();
+			simsToRun[i]->update(simAiResponse[i].decisions);
+		}
+
+		for (auto& s : simsToRun)
+		{
+			s->sendSimStateToSink();
 		}
 	}
+}
+
+std::vector<SimulationSession*> SimulationLoopRunner::getSimsToRun()
+{
+	std::vector<SimulationSession*> simToRun;
+	simToRun.reserve(simulations.size());
+
+	for (auto& s : simulations)
+	{
+		s.clock.updateTimeStamp();
+		if (s.clock.shouldRunSim())
+		{
+			simToRun.push_back(&s);
+		}
+	}
+
+	return simToRun;
+}
+
+nlohmann::json SimulationLoopRunner::sendAiRequest(std::vector<SCS::SimulationSession*>& simsToRun, std::optional<SCS::SimulationAiClient>& aiClient)
+{
+	std::vector<SimulationAiRequest> toSend;
+	toSend.reserve(simsToRun.size());
+
+	for (auto s : simsToRun)
+	{
+		toSend.push_back(s->getAiRequest());
+	}
+
+	aiClient->sendAiRequest(toSend);
+
+	return aiClient->waiter.Wait();
 }
 
 };

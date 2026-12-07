@@ -5,8 +5,11 @@ add_library(simulation_session OBJECT
 
 target_include_directories(simulation_session PUBLIC .)
 
+add_subdirectory(sim_clock)
+target_link_libraries(simulation_session PUBLIC simulation_clock)
+
 add_subdirectory(sim_response_sink)
 target_link_libraries(simulation_session PUBLIC sim_response_sink)
 
-target_link_libraries(simulation_session PUBLIC simulation_datatype client_datatype network_interface)
+target_link_libraries(simulation_session PUBLIC simulation_datatype client_datatype network_interface simulation_ai_client)
 target_link_libraries(simulation_session PRIVATE map_bucket client_session_owner)
