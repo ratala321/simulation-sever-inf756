@@ -2,6 +2,8 @@
 #define SCS_SIMULATION_GAMEPLAY_WORLD_OBJECT
 
 #include "position2d.h"
+
+#include <atomic>
 #include <cstdint>
 
 namespace SCS
@@ -14,7 +16,8 @@ enum class WorldObjectType : int32_t
 
 struct WorldObject
 {
-	int32_t id;
+	constinit static inline std::atomic<int32_t> nextWorldObjectId{ 0 };
+	int32_t id = nextWorldObjectId++;
 	WorldObjectType type;
 	Position position;
 };

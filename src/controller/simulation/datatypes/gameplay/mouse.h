@@ -3,6 +3,7 @@
 
 #include "position2d.h"
 
+#include <atomic>
 #include <optional>
 
 namespace SCS
@@ -29,7 +30,8 @@ struct ContextualState
 
 struct Mouse
 {
-	int32_t id;
+	constinit static inline std::atomic<int32_t> nextMouseId{ 0 };
+	int32_t id = nextMouseId++;
 	MouseState state;
 	Position position;
 	Orientation orientation;
