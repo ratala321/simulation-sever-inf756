@@ -15,6 +15,15 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(MouseState, hunger, sanity, alive)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Position, x, y)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(WorldObject, id, type, position)
 
+inline void to_json(nlohmann::json& j, Orientation orientation)
+{
+	j = static_cast<int32_t>(orientation);
+}
+inline void from_json(const nlohmann::json& j, Orientation& orientation)
+{
+	orientation = static_cast<Orientation>(j.get<int32_t>());
+}
+
 inline void to_json(nlohmann::json& j, AiAlgorithm algo)
 {
 	j = static_cast<int32_t>(algo);
@@ -51,6 +60,7 @@ inline void to_json(nlohmann::json& j, const Mouse& m)
 		{ "id", m.id },
 		{ "state", m.state },
 		{ "position", m.position },
+		{ "orientation", m.orientation },
 		{ "aiAlgorithm", m.aiAlgorithm },
 	};
 
@@ -65,6 +75,7 @@ inline void from_json(const nlohmann::json& j, Mouse& m)
 	j.at("id").get_to(m.id);
 	j.at("state").get_to(m.state);
 	j.at("position").get_to(m.position);
+	j.at("orientation").get_to(m.orientation);
 	j.at("aiAlgorithm").get_to(m.aiAlgorithm);
 
 	if (j.contains("contextualState") && !j["contextualState"].is_null())

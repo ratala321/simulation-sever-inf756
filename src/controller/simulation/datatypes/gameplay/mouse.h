@@ -31,6 +31,7 @@ struct Mouse
 	int32_t id;
 	MouseState state;
 	Position position;
+	Orientation orientation;
 	std::optional<ContextualState> contextualState;
 	AiAlgorithm aiAlgorithm;
 };
