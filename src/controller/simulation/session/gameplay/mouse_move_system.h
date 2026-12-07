@@ -24,10 +24,10 @@ struct MouseMoveSystem
 			return;
 		}
 
-		const int32_t width = map.gridConfig.width;
-		const int32_t height = map.gridConfig.height;
+		const int32_t rows = map.gridConfig.height; // m rows (i changes down)
+		const int32_t cols = map.gridConfig.width;  // n columns (j changes right)
 
-		if (width <= 0 || height <= 0)
+		if (rows <= 0 || cols <= 0)
 		{
 			return;
 		}
@@ -40,17 +40,17 @@ struct MouseMoveSystem
 				continue;
 			}
 
-			const int32_t targetX = move->position.x;
-			const int32_t targetY = move->position.y;
+			const int32_t targetX = move->position.x; // row [0, height)
+			const int32_t targetY = move->position.y; // col [0, width)
 
-			if (targetX < 0 || targetY < 0 || targetX >= width || targetY >= height)
+			if (targetX < 0 || targetY < 0 || targetX >= rows || targetY >= cols)
 			{
 				continue;
 			}
 
 			const std::size_t idx =
-				static_cast<std::size_t>(targetY) * static_cast<std::size_t>(width) +
-				static_cast<std::size_t>(targetX);
+				static_cast<std::size_t>(targetX) * static_cast<std::size_t>(cols) +
+				static_cast<std::size_t>(targetY);
 
 			if (idx >= map.tiles.size())
 			{
@@ -61,6 +61,21 @@ struct MouseMoveSystem
 			if (tile == Simulation::TileType::wall)
 			{
 				continue;
+			}
+
+			const int32_t dx = targetX - mouse.position.x; // row delta (down > 0, up < 0)
+			const int32_t dy = targetY - mouse.position.y; // col delta (right > 0, left < 0)
+
+			if (dx != 0 || dy != 0)
+			{
+				if (std::abs(dx) >= std::abs(dy))
+				{
+					mouse.orientation = (dx > 0) ? Orientation::down : Orientation::up;
+				}
+				else
+				{
+					mouse.orientation = (dy > 0) ? Orientation::right : Orientation::left;
+				}
 			}
 
 			mouse.position = Position{ targetX, targetY };

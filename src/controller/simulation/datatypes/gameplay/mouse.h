@@ -17,9 +17,9 @@ enum class AiAlgorithm : int32_t
 
 struct MouseState
 {
-	int32_t hunger;
-	int32_t sanity;
-	bool alive;
+	int32_t hunger = 100;
+	int32_t sanity = 100;
+	bool alive = true;
 };
 
 struct ContextualState
@@ -36,7 +36,7 @@ struct Mouse
 	Position position;
 	Orientation orientation;
 	std::optional<ContextualState> contextualState;
-	AiAlgorithm aiAlgorithm;
+	AiAlgorithm aiAlgorithm = AiAlgorithm::rightWall;
 };
 
 };

@@ -31,7 +31,7 @@ public:
 	void sendSimStateToSink();
 
 public:
-	SCS::SimulationClock clock{ 60'000, 16 };
+	SCS::SimulationClock clock{ 60'000, 1'000 };
 
 private:
 	Simulation::SimulationMap map;
