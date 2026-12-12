@@ -15,7 +15,7 @@ add_executable(unit_tests
     example.cpp
     integration_test.cpp
     serialization.cpp
-    map_client_test.cpp
+    game_data_client_test.cpp
     simulation_map_serialization_test.cpp
     json_binary_serialization_test.cpp
     simulation_datatype_serialization_json_test.cpp

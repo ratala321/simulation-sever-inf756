@@ -112,7 +112,7 @@ void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, 
 		spdlog::error("Unknow error when trying to fetch {} in bucket.", dataTypeName);
 	}
 
-	spdlog::warn("Couldn't fetch {}, using default values.", dataTypeName);
+	spdlog::warn("Couldn't fetch {}, thus using default values.", dataTypeName);
 
 	useDefault();
 }
@@ -122,7 +122,7 @@ void fetchMapsInBucket(const uint8_t maxTry)
 	static constexpr std::string_view host = "127.0.0.1";
 	static constexpr int port = 5000;
 
-	auto client = SCS::MapClient{ host, port };
+	auto client = SCS::GameDataClient{ host, port };
 
 	for (auto ntry = 0; ntry < maxTry; ++ntry)
 	{
@@ -136,10 +136,10 @@ void fetchMapsInBucket(const uint8_t maxTry)
 		throw client_failed_to_start{};
 	}
 
-	std::optional<std::vector<SCS::Simulation::SimulationMap>> maps;
+	std::optional<SCS::MapBucket::Maps> maps;
 	for (int ntry = 0; ntry < 10; ++ntry)
 	{
-		maps = client.getAllMaps();
+		maps = client.getData<SCS::MapBucket::Maps>();
 		if (maps) { break; }
 	}
 
