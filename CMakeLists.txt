@@ -1,8 +1,10 @@
 ﻿cmake_minimum_required(VERSION 3.26)
 project(simulation_server CXX)
+
 include(CTest)
 include(${CMAKE_CURRENT_SOURCE_DIR}/build_system/fetch_dependencies.cmake)
-include(${CMAKE_CURRENT_SOURCE_DIR}/build_system/custom_command/copy_openssl_dll.cmake)
+
+find_package(OpenSSL REQUIRED COMPONENTS SSL)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -20,10 +22,10 @@ endif()
 
 add_library(simulation_server STATIC main.cpp)
 target_include_directories(simulation_server PUBLIC .)
+target_link_libraries(simulation_server PRIVATE OpenSSL::SSL)
 
 add_executable(simulation_server_executable bootstrap.cpp)
 target_link_libraries(simulation_server_executable PRIVATE simulation_server)
-copy_openssl_dlls(simulation_server_executable)
 
 add_subdirectory(src bin)
 target_link_libraries(simulation_server PRIVATE controller map_client simulation_ai_client)

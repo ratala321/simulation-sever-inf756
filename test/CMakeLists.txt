@@ -35,8 +35,7 @@ target_link_libraries(unit_tests PRIVATE
     gtest_main
     spdlog::spdlog
     nlohmann_json::nlohmann_json
+    OpenSSL::SSL
 )
-
-copy_openssl_dlls(unit_tests)
 
 gtest_discover_tests(unit_tests)
