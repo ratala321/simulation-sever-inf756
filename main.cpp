@@ -21,6 +21,12 @@ namespace
 struct client_failed_to_start {};
 void startDataClients();
 void startController(int argc, char* argv[]);
+
+template <class FetchFunc, class DefaultFunc>
+void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, std::string_view dataTypeName);
+
+void fetchMapsInBucket(const uint8_t maxTry);
+void useDefaultMaps();
 }
 
 int run(int argc, char* argv[])
@@ -29,7 +35,6 @@ int run(int argc, char* argv[])
 
 	try
 	{
-		// TODO SCS-45: use default map, otherwise it makes the integration test crash
 		startDataClients();
 	}
 	catch (...)
@@ -49,39 +54,9 @@ namespace
 
 void startDataClients()
 {
-	constexpr int maxTry = 10;
+	constexpr uint8_t maxTry = 10;
 
-	auto& client = SCS::MapClient::get();
-
-	for (int ntry = 0; ntry < 10; ++ntry)
-	{
-		client.start();
-		if (client.isStarted()) { break; }
-	}
-
-	if (not client.isStarted())
-	{
-		spdlog::error("Failed to start map client.");
-		throw client_failed_to_start{};
-	}
-
-	std::optional<std::vector<SCS::Simulation::SimulationMap>> maps;
-	for (int ntry = 0; ntry < 10; ++ntry)
-	{
-		maps = client.getAllMaps();
-		if (maps) { break; }
-	}
-
-	if (not maps)
-	{
-		spdlog::error("Could not get maps from map client.");
-		throw client_failed_to_start{};
-	}
-
-	auto& bucket = SCS::MapBucket::get();
-	bucket.storeMaps(std::move(*maps));
-
-	client.close();
+	fetchOrUseDefault(maxTry, fetchMapsInBucket, useDefaultMaps, "maps");
 }
 
 void startController(int argc, char* argv[])
@@ -119,6 +94,68 @@ void startController(int argc, char* argv[])
 	signals.async_wait([&](auto, auto) { ioMainContext.stop(); });
 
 	ioMainContext.run();
+}
+
+template <class FetchFunc, class DefaultFunc>
+void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, std::string_view dataTypeName)
+{
+	try
+	{
+		fetch(maxTry);
+		return;
+	}
+	catch (client_failed_to_start&)
+	{
+	}
+	catch (...)
+	{
+		spdlog::error("Unknow error when trying to fetch {} in bucket.", dataTypeName);
+	}
+
+	spdlog::warn("Couldn't fetch {}, using default values.", dataTypeName);
+
+	useDefault();
+}
+
+void fetchMapsInBucket(const uint8_t maxTry)
+{
+	static constexpr std::string_view host = "127.0.0.1";
+	static constexpr int port = 5000;
+
+	auto client = SCS::MapClient{ host, port };
+
+	for (auto ntry = 0; ntry < maxTry; ++ntry)
+	{
+		client.start(host, port);
+		if (client.isStarted()) { break; }
+	}
+
+	if (not client.isStarted())
+	{
+		spdlog::error("Failed to start map client.");
+		throw client_failed_to_start{};
+	}
+
+	std::optional<std::vector<SCS::Simulation::SimulationMap>> maps;
+	for (int ntry = 0; ntry < 10; ++ntry)
+	{
+		maps = client.getAllMaps();
+		if (maps) { break; }
+	}
+
+	if (not maps)
+	{
+		spdlog::error("Could not get maps from map client.");
+		throw client_failed_to_start{};
+	}
+
+	auto& bucket = SCS::MapBucket::get();
+	bucket.storeMaps(std::move(*maps));
+}
+
+void useDefaultMaps()
+{
+	// TODO SCS-45: use default map, otherwise it makes the integration test crash
 }
 
 }

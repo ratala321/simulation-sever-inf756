@@ -13,7 +13,7 @@ struct MapClient::Impl
 {
 	static constexpr int mapServerPort = 5000;
 
-	Impl() : client{ "127.0.0.1", 5000}
+	Impl(const std::string_view host, const int port) : client{ host.data(), port}
 	{}
 
 	httplib::Client client;
@@ -21,11 +21,20 @@ struct MapClient::Impl
 
 MapClient::MapClient() = default;
 
+MapClient::MapClient( const std::string_view host, const int port)
+	: pimpl{ std::make_unique<Impl>(host, port) }
+{
+}
+
 MapClient::~MapClient() = default;
 
-void MapClient::start()
+MapClient::MapClient(MapClient&&) = default;
+
+MapClient& MapClient::operator=(MapClient&&) = default;
+
+void MapClient::start(const std::string_view host, const int port)
 {
-	pimpl = std::make_unique<MapClient::Impl>();
+	pimpl = std::make_unique<MapClient::Impl>(host, port);
 
 	if (!pimpl || not pimpl->client.is_valid())
 	{
