@@ -32,12 +32,13 @@ public:
 	void update(const std::vector<SCS::Decision>& decisions);
 	void sendSimStateToSink();
 
-public:
-	SCS::SimulationClock clock{ 60'000, 1'000 };
+	void updateTimeStamp() noexcept { clock.updateTimeStamp(); };
+	bool shouldRunSim() noexcept { return clock.shouldRunSim(); }
 
 private:
 	Simulation::SimulationMap map;
 	Simulation::Ruleset ruleset;
+	SCS::SimulationClock clock;
 	std::vector<Mouse> mice;
 	std::vector<WorldObject> objects;
 	std::weak_ptr<SCS::SimResponseSink> simResponseSink;

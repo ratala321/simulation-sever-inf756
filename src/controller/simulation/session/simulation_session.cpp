@@ -45,7 +45,9 @@ std::weak_ptr<SCS::SimResponseSink> findClientSession(const ClientIdType clientI
 }
 
 SimulationSession::SimulationSession(const ClientIdType clientId, const StartSimulationConfig config)
-	: map{ findMap(config.mapId) }, ruleset{ findRuleset(config.rulesetId) }, simResponseSink{ findClientSession(clientId) }
+	: map{ findMap(config.mapId) }, ruleset{ findRuleset(config.rulesetId) },
+	clock{ ruleset.maxSimulationTime, ruleset.servorTick },
+	simResponseSink{ findClientSession(clientId) }
 {
 	mice.resize(2);
 	objects.resize(2);

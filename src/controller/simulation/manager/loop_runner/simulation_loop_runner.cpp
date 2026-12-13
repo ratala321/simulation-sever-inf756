@@ -54,8 +54,8 @@ std::vector<SimulationSession*> SimulationLoopRunner::getSimsToRun()
 
 	for (auto& s : simulations)
 	{
-		s.clock.updateTimeStamp();
-		if (s.clock.shouldRunSim())
+		s.updateTimeStamp();
+		if (s.shouldRunSim())
 		{
 			simToRun.push_back(&s);
 		}
