@@ -8,6 +8,7 @@ namespace SCS
 	using SimulationId = uint32_t;
 	using MapId = int32_t;
 	using RulesetId = int32_t;
+	using SimMilliseconds = uint32_t;
 
 };
 

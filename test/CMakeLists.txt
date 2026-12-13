@@ -19,6 +19,7 @@ add_executable(unit_tests
     simulation_map_serialization_test.cpp
     json_binary_serialization_test.cpp
     simulation_datatype_serialization_json_test.cpp
+    ruleset_serialization_json_test.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
@@ -30,6 +31,7 @@ target_link_libraries(unit_tests PRIVATE
     map_client
     simulation_ai_client
     simulation_map_serialization
+    simulation_ruleset_serialization
     rpc_serialization_json
     simulation_datatype_serialization_json
     gtest_main

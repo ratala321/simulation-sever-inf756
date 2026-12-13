@@ -8,6 +8,9 @@ target_include_directories(simulation_datatype INTERFACE .)
 add_subdirectory(gameplay)
 target_link_libraries(simulation_datatype INTERFACE simulation_gameplay_datatype)
 
+add_subdirectory(ruleset)
+target_link_libraries(simulation_datatype INTERFACE simulation_ruleset)
+
 add_subdirectory(simulation_map)
 target_link_libraries(simulation_datatype INTERFACE simulation_map)
 

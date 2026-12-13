@@ -1,0 +1,9 @@
+add_library(simulation_ruleset_serialization STATIC
+	ruleset_serialization.h
+	ruleset_serialization.cpp
+)
+
+target_include_directories(simulation_ruleset_serialization PUBLIC .)
+
+target_link_libraries(simulation_ruleset_serialization PUBLIC simulation_ruleset)
+target_link_libraries(simulation_ruleset_serialization PRIVATE nlohmann_json::nlohmann_json lang)
