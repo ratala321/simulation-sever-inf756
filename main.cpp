@@ -1,6 +1,7 @@
 #include "src/controller/controller.h"
 
 #include "map_client.h"
+#include "ruleset_client.h"
 #include "sim_ai_client.h"
 
 #include <asio/awaitable.hpp>
@@ -22,13 +23,14 @@ struct client_failed_to_start {};
 
 struct FetchParameters
 {
-	FetchParameters(std::string_view dataTypeName, std::string_view host, int port)
-		: dataTypeName{ dataTypeName }, host{ host }, port{ port }
+	FetchParameters(std::string_view dataTypeName, std::string_view host, int port, std::string_view route)
+		: dataTypeName{ dataTypeName }, host{ host }, port{ port }, route{ route }
 	{}
 
 	std::string_view dataTypeName;
 	std::string_view host;
 	int port;
+	std::string_view route;
 };
 
 void startDataClients();
@@ -38,8 +40,9 @@ template <class FetchFunc, class DefaultFunc>
 void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, const FetchParameters fp);
 
 template<class B>
-void fetchDataInBucket(const uint8_t maxTry, const std::string_view host, const int port);
+void fetchDataInBucket(const uint8_t maxTry, const std::string_view host, const int port, const std::string_view route);
 void useDefaultMaps();
+void useDefaultRulesets();
 }
 
 int run(int argc, char* argv[])
@@ -52,7 +55,7 @@ int run(int argc, char* argv[])
 	}
 	catch (...)
 	{
-		spdlog::error("Failed to start a data client.");
+		spdlog::error("Failed to connect a data client.");
 	}
 
 	startController(argc, argv);
@@ -67,9 +70,10 @@ namespace
 
 void startDataClients()
 {
-	constexpr uint8_t maxTry = 10;
+	constexpr uint8_t maxTry = 5;
 
-	fetchOrUseDefault(maxTry, fetchDataInBucket<SCS::SimMapBucket>, useDefaultMaps, { "maps", "127.0.0.1", 5000 });
+	fetchOrUseDefault(maxTry, fetchDataInBucket<SCS::SimMapBucket>, useDefaultMaps, { "maps", "127.0.0.1", 5000, "/"});
+	fetchOrUseDefault(maxTry, fetchDataInBucket<SCS::RulesetBucket>, useDefaultRulesets, { "rulesets", "127.0.0.1", 5001, "/"});
 }
 
 void startController(int argc, char* argv[])
@@ -114,7 +118,7 @@ void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, 
 {
 	try
 	{
-		fetch(maxTry, fp.host, fp.port);
+		fetch(maxTry, fp.host, fp.port, fp.route);
 		return;
 	}
 	catch (client_failed_to_start&)
@@ -131,7 +135,7 @@ void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, 
 }
 
 template<class B>
-void fetchDataInBucket(const uint8_t maxTry, const std::string_view host, const int port)
+void fetchDataInBucket(const uint8_t maxTry, const std::string_view host, const int port, const std::string_view route)
 {
 	using GDC = typename B::GameDataContainer;
 
@@ -139,20 +143,19 @@ void fetchDataInBucket(const uint8_t maxTry, const std::string_view host, const 
 
 	for (auto ntry = 0; ntry < maxTry; ++ntry)
 	{
-		client.start(host, port);
-		if (client.isStarted()) { break; }
+		if (client.connect(host, port)) { break; }
 	}
 
-	if (not client.isStarted())
+	if (not client.isConnected())
 	{
-		spdlog::error("Failed to start client.");
+		spdlog::error("Failed to connect client.");
 		throw client_failed_to_start{};
 	}
 
 	std::optional<GDC> gameDataContainer;
 	for (int ntry = 0; ntry < 10; ++ntry)
 	{
-		gameDataContainer = client.getData<GDC>();
+		gameDataContainer = client.getData<GDC>(route);
 		if (gameDataContainer) { break; }
 	}
 
@@ -169,6 +172,10 @@ void fetchDataInBucket(const uint8_t maxTry, const std::string_view host, const 
 void useDefaultMaps()
 {
 	// TODO SCS-45: use default map, otherwise it makes the integration test crash
+}
+void useDefaultRulesets()
+{
+	// TODO SCS-45: use default ruleset, otherwise it makes the integration test crash
 }
 
 }

@@ -1,1 +1,2 @@
 add_subdirectory(maps)
+add_subdirectory(rulesets)

@@ -28,7 +28,7 @@ add_executable(simulation_server_executable bootstrap.cpp)
 target_link_libraries(simulation_server_executable PRIVATE simulation_server)
 
 add_subdirectory(src bin)
-target_link_libraries(simulation_server PRIVATE controller map_client simulation_ai_client)
+target_link_libraries(simulation_server PRIVATE controller map_client ruleset_client simulation_ai_client)
 
 add_subdirectory(test)
 

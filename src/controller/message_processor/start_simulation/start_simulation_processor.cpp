@@ -43,14 +43,14 @@ asio::awaitable<void> sendSuccessToClient(const SCS::ClientIdType clientId, SCS:
 
 asio::awaitable<void> sendFailureToClient(const SCS::ClientIdType clientId, SCS::SocketTCP& socket)
 {
-	spdlog::warn("Could not start simulation for client session `{}`", clientId);
+	spdlog::warn("Could not connect simulation for client session `{}`", clientId);
 
 	SCS::RPC::StartSimulationResponseBody body{ .simulationId = 0, .isStarted = 0 };
 	SCS::RPC::WriteBuffer buffer = SCS::RPC::serialize(body);
 
 	co_await asio::async_write(socket, asio::buffer(buffer), asio::cancel_after(std::chrono::seconds(5)));
 
-	spdlog::info("Sent could not start simulation warning to client session `{}`", clientId);
+	spdlog::info("Sent could not connect simulation warning to client session `{}`", clientId);
 }
 
 };
@@ -61,7 +61,7 @@ asio::awaitable<void> SCS::RPC::Processor::processRpcMessage(
 	SCS::SocketTCP& socket,
 	const SCS::RPC::StartSimulationRequestBody& toProcess)
 {
-	spdlog::info("receive start simulation for client session `{}`", clientId);
+	spdlog::info("receive connect simulation for client session `{}`", clientId);
 
 	const auto simulationId = startSimulationSession(clientId, toProcess.config);
 	if (simulationId)

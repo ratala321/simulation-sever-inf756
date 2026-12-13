@@ -29,6 +29,7 @@ target_link_libraries(unit_tests PRIVATE
     lang
     serialization
     map_client
+    ruleset_client
     simulation_ai_client
     simulation_map_serialization
     simulation_ruleset_serialization
