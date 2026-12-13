@@ -44,13 +44,13 @@ void SCS::ClientSession::start()
 			catch (std::exception& ex)
 			{
 				spdlog::error("Channel of client session `{}` had an error : `{}`", self->clientId, ex.what());
-				// TODO SCS-28: close this session
 			}
 			catch (...)
 			{
 				spdlog::error("Channel of client session `{}` had an error.", self->clientId);
-				// TODO SCS-28: close this session
 			}
+
+			self->onConnexionLost.emit(self->clientId);
 		}
 	);
 
@@ -65,7 +65,6 @@ void SCS::ClientSession::listen()
 		socket.get_executor(),
 		[self = shared_from_this()] -> asio::awaitable<void>
 		{
-			// TODO SCS-28: break while when is pending deletion
 			while (self->socket.is_open())
 			{
 				SCS::RPC::HeaderBuffer headerBuff;
@@ -103,7 +102,6 @@ void SCS::ClientSession::listen()
 				SCS::RPC::DeserializationResult dr = SCS::RPC::deserializeBody(header, bodyBuffer.data(), bodyBuffer.size());
 
 				self->channel.try_send(asio::error_code{}, std::move(dr));
-
 			}
 		},
 		[self = shared_from_this()](std::exception_ptr e)
@@ -115,13 +113,13 @@ void SCS::ClientSession::listen()
 			catch (const std::exception& ex)
 			{
 				spdlog::error("Can't listen to server via client session with id `{}`: {}", self->clientId, ex.what());
-				// TODO SCS-28: close this session
 			}
 			catch (...)
 			{
 				spdlog::error("Can't listen to server via client session with id : {}", self->clientId);
-				// TODO SCS-28: close this session
 			}
+
+			self->onConnexionLost.emit(self->clientId);
 		}
 	);
 }

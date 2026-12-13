@@ -27,25 +27,37 @@ asio::awaitable<void> SCS::Controller::start()
 	while (true)
 	{
 		asio::ip::tcp::socket newClientConnexion = co_await acceptor.async_accept(asio::use_awaitable);
+		std::scoped_lock _(usingActiveClientSessions);
 		asio::ip::tcp::no_delay option(true);
 		newClientConnexion.set_option(option);
 
-		auto& session = activeClientSessions.emplace_back(std::make_shared<ClientSession>(std::move(newClientConnexion)));
+		auto session = std::make_shared<ClientSession>(std::move(newClientConnexion));
+		session->onConnexionLost.connect(*this, [this](const SCS::ClientIdType clientId) { callback_onClientLostConnexion(clientId); });
 		session->start();
 		session->listen();
+		activeClientSessions[session->getClientId()] = std::move(session);
 	}
 }
 
 std::shared_ptr<SCS::SimResponseSink> SCS::Controller::getClientSession(const SCS::ClientIdType clientId)
 {
-	auto it = std::find_if(std::begin(activeClientSessions), std::end(activeClientSessions),
-		[clientId](const auto& candidate) { return candidate->getClientId() == clientId; }
-	);
+	std::scoped_lock _(usingActiveClientSessions);
 
-	if (it == std::end(activeClientSessions))
+	if (auto it = activeClientSessions.find(clientId); it != std::end(activeClientSessions))
+	{
+		return it->second;
+	}
+	else
 	{
 		return nullptr;
 	}
+}
 
-	return *it;
+void SCS::Controller::callback_onClientLostConnexion(const SCS::ClientIdType idOfLost)
+{
+	std::scoped_lock _(usingActiveClientSessions);
+
+	spdlog::info("Lost connexion of client `{}`", idOfLost);
+
+	std::erase_if(activeClientSessions, [idOfLost](const auto& activeSession) { return activeSession.second->getClientId() == idOfLost;});
 }

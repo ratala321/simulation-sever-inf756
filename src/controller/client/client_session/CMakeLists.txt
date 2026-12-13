@@ -7,7 +7,7 @@ target_include_directories(client_session PUBLIC .)
 
 add_subdirectory(owner_interface)
 
-target_link_libraries(client_session PUBLIC client_datatype network_definitions network_interface sim_response_sink message_channel)
-target_link_libraries(client_session PRIVATE rpc lang message_dispatcher)
+target_link_libraries(client_session PUBLIC client_datatype network_definitions network_interface sim_response_sink message_channel lang)
+target_link_libraries(client_session PRIVATE rpc message_dispatcher)
 
 target_link_libraries(client_session PRIVATE asio spdlog::spdlog)

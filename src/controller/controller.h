@@ -3,6 +3,7 @@
 
 #include "client_session.h"
 #include "client_session_owner.h"
+#include "event_signal.h"
 
 #include <asio/awaitable.hpp>
 #include <asio/io_context.hpp>
@@ -10,6 +11,8 @@
 
 #include <cstdint>
 #include <memory>
+#include <mutex>
+#include <unordered_map>
 
 namespace SCS
 {
@@ -28,7 +31,7 @@ public:
 	asio::io_context& ioContext;
 };
 
-class Controller : public ClientSessionOwner
+class Controller : public ClientSessionOwner, public SCS::Lang::EventSignalListener
 {
 public:
 	using Acceptor = asio::ip::tcp::acceptor;
@@ -56,10 +59,15 @@ public:
 	std::shared_ptr<SCS::SimResponseSink> getClientSession(const ClientIdType clientId) final;
 
 private:
+	void callback_onClientLostConnexion(SCS::ClientIdType clientId);
+
+private:
 	static inline std::unique_ptr<Controller> instance = nullptr;
 
-	std::vector<std::shared_ptr<ClientSession>> activeClientSessions;
+	std::unordered_map<SCS::ClientIdType, std::shared_ptr<ClientSession>> activeClientSessions;
+	std::vector<SCS::ClientIdType> toDelete;
 	Acceptor acceptor;
+	std::mutex usingActiveClientSessions;
 };
 
 };

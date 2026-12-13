@@ -2,6 +2,7 @@
 #define SCS_CLIENT_SESSION
 
 #include "client_id.h"
+#include "event_signal.h"
 #include "message_channel.h"
 #include "network_definitions.h"
 #include "socket_owner.h"
@@ -29,6 +30,8 @@ public:
 	void sendSimResponse(const RPC::SimulationResponse toSend) final;
 
 	ClientIdType getClientId() const noexcept { return clientId; }
+
+	SCS::Lang::EventSignal<SCS::ClientIdType> onConnexionLost;
 
 private:
 	constinit static inline std::atomic<SCS::ClientIdType> clientIdCounter{ 0 };
