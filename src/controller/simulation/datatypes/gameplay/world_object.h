@@ -9,9 +9,11 @@
 namespace SCS
 {
 
+// TODO SCS-59: make it a strong type, there's currently two switch case to maintain, and it's error prone.
 enum class WorldObjectType : int32_t
 {
 	Cheese = 0,
+	Count,
 };
 
 struct WorldObject

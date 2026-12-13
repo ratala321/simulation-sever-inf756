@@ -19,7 +19,7 @@ struct Ruleset
 	std::string description;
 	SCS::SimMilliseconds servorTick;
 	SCS::SimMilliseconds maxSimulationTime;
-	std::vector<ObjectRulesVariant> objectRules;
+	SortedObjectRules objectRules;
 	std::strong_ordering operator<=>(const Ruleset& other) const noexcept = default;
 };
 

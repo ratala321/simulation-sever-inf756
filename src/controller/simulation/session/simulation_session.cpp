@@ -26,7 +26,7 @@ Simulation::Ruleset findRuleset(RulesetId rulesetId)
 {
 	auto optRuleset = SCS::RulesetBucket::get().find(rulesetId);
 
-	if (not optRuleset)
+	if (not optRuleset || optRuleset->objectRules.size() != static_cast<size_t>(WorldObjectType::Count))
 	{
 		throw invalid_config_ruleset{};
 	}
@@ -78,7 +78,7 @@ void SimulationSession::update(const std::vector<SCS::Decision>& decisions)
 				}
 			}
 
-			MouseInteractSystem::operator()(*mouseIterator, d, objects);
+			MouseInteractSystem::operator()(*mouseIterator, d, objects, ruleset.objectRules);
 		}
 	}
 }

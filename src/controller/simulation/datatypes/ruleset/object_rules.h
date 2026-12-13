@@ -21,10 +21,10 @@ struct ObjectRules<SCS::WorldObjectType::Cheese>
 };
 using CheeseRules = ObjectRules<SCS::WorldObjectType::Cheese>;
 
-// Indexed by WorldObjectType. Meaning if WorldObjectType::Cheese == 0, its rule will be at index 0 of the vector.
-using SortedActiveRules = std::vector<std::variant<CheeseRules>>;
-
 using ObjectRulesVariant = std::variant<CheeseRules>;
+
+// Indexed by WorldObjectType. Meaning if WorldObjectType::Cheese == 0, its rule will be at index 0 of the vector.
+using SortedObjectRules = std::vector<ObjectRulesVariant>;
 
 };
 

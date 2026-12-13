@@ -4,6 +4,7 @@
 #include "mouse.h"
 #include "sim_ai_response.h"
 #include "world_object.h"
+#include "ruleset.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -15,7 +16,7 @@ namespace SCS
 
 struct MouseInteractSystem
 {
-	static void operator()(Mouse& mouse, const Decision& decision, std::vector<WorldObject>& worldObjects)
+	static void operator()(Mouse& mouse, const Decision& decision, std::vector<WorldObject>& worldObjects, const Simulation::SortedObjectRules& rules)
 	{
 		if (!mouse.state.alive || decision.mouseId != mouse.id)
 		{
@@ -45,9 +46,14 @@ struct MouseInteractSystem
 			switch (it->type)
 			{
 			case WorldObjectType::Cheese:
-				ConsumeCheese(mouse, worldObjects, it);
-				break;
+			{
+				const Simulation::CheeseRules& cr = std::get<Simulation::CheeseRules>(
+					rules[static_cast<size_t>(WorldObjectType::Cheese)]
+				);
 
+				ConsumeCheese(mouse, worldObjects, it, cr.hunger);
+				break;
+			}
 			default:
 				break;
 			}
@@ -58,9 +64,11 @@ private:
 	static void ConsumeCheese(
 		Mouse& mouse,
 		std::vector<WorldObject>& worldObjects,
-		std::vector<WorldObject>::iterator cheeseIt)
+		std::vector<WorldObject>::iterator cheeseIt,
+		const int32_t hunger
+	)
 	{
-		mouse.state.hunger += 20;
+		mouse.state.hunger += hunger;
 		worldObjects.erase(cheeseIt);
 	}
 };
