@@ -34,6 +34,7 @@ public:
 
 	void updateTimeStamp() noexcept { clock.updateTimeStamp(); };
 	bool shouldRunSim() noexcept { return clock.shouldRunSim(); }
+	bool shouldBeDestroyed() const noexcept { return simResponseSink.expired(); }
 
 private:
 	Simulation::SimulationMap map;

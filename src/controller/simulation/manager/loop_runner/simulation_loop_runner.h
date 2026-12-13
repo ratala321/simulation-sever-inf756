@@ -15,7 +15,7 @@ struct SimulationLoopRunner
 {
 	void operator()();
 
-	std::vector<SimulationSession*> getSimsToRun();
+	std::vector<SimulationSession*> sortSimulationsOnRunState();
 	nlohmann::json sendAiRequest(std::vector<SCS::SimulationSession*>& simsToRun, std::optional<SCS::SimulationAiClient>& aiClient);
 
 	std::vector<SimulationSession>& simulations;

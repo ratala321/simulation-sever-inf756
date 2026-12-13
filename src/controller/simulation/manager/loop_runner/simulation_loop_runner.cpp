@@ -19,7 +19,7 @@ void SimulationLoopRunner::operator()()
 
 		if (not aiClient) { continue; }
 
-		auto simsToRun = getSimsToRun();
+		auto simsToRun = sortSimulationsOnRunState();
 		if (simsToRun.size() == 0) { continue; }
 		// TODO SCS-28: getSimToDestroy
 
@@ -47,18 +47,26 @@ void SimulationLoopRunner::operator()()
 	}
 }
 
-std::vector<SimulationSession*> SimulationLoopRunner::getSimsToRun()
+std::vector<SimulationSession*> SimulationLoopRunner::sortSimulationsOnRunState()
 {
 	std::vector<SimulationSession*> simToRun;
 	simToRun.reserve(simulations.size());
 
-	for (auto& s : simulations)
+	for (auto it = std::begin(simulations); it != std::end(simulations);)
 	{
-		s.updateTimeStamp();
-		if (s.shouldRunSim())
+		if (it->shouldBeDestroyed())
 		{
-			simToRun.push_back(&s);
+			it = simulations.erase(it);
+			continue;
 		}
+
+		it->updateTimeStamp();
+		if (it->shouldRunSim())
+		{
+			simToRun.push_back(&(*it));
+		}
+
+		++it;
 	}
 
 	return simToRun;
