@@ -6,4 +6,6 @@ add_library(simulation_map INTERFACE
 
 target_include_directories(simulation_map INTERFACE .)
 
+add_subdirectory(serialization)
+
 target_link_libraries(simulation_map INTERFACE simulation_definitions)
