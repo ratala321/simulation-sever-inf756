@@ -5,8 +5,12 @@
 namespace SCS
 {
 
-const std::optional<Simulation::SimulationMap> MapBucket::findMap(const MapId mapId) const noexcept
+template<>
+template<>
+std::optional<SimMapBucket::GameData> SimMapBucket::find(const SCS::MapId mapId)
 {
+	const auto& maps = getBucket();
+
 	auto it = std::find_if(std::begin(maps), std::end(maps), [mapId](const auto& map) {return map.id == mapId; });
 
 	if (it == std::end(maps))

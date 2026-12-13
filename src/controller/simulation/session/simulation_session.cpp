@@ -11,7 +11,8 @@ namespace SCS
 
 Simulation::SimulationMap findMap(MapId mapId)
 {
-	auto optMap = MapBucket::get().findMap(mapId);
+	auto optMap = SimMapBucket::get().SimMapBucket::find(mapId);
+
 	if (not optMap)
 	{
 		throw invalid_config_map{};

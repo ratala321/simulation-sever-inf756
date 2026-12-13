@@ -9,7 +9,7 @@ namespace SCS
 {
 
 template <>
-std::optional<MapBucket::Maps> GameDataClient::getData<MapBucket::Maps>()
+std::optional<SimMapBucket::Bucket> GameDataClient::getData<SimMapBucket::Bucket>()
 {
 	using json = nlohmann::json;
 

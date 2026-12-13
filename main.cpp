@@ -136,10 +136,10 @@ void fetchMapsInBucket(const uint8_t maxTry)
 		throw client_failed_to_start{};
 	}
 
-	std::optional<SCS::MapBucket::Maps> maps;
+	std::optional<SCS::SimMapBucket::Bucket> maps;
 	for (int ntry = 0; ntry < 10; ++ntry)
 	{
-		maps = client.getData<SCS::MapBucket::Maps>();
+		maps = client.getData<SCS::SimMapBucket::Bucket>();
 		if (maps) { break; }
 	}
 
@@ -149,8 +149,8 @@ void fetchMapsInBucket(const uint8_t maxTry)
 		throw client_failed_to_start{};
 	}
 
-	auto& bucket = SCS::MapBucket::get();
-	bucket.storeMaps(std::move(*maps));
+	auto& bucket = SCS::SimMapBucket::get();
+	bucket.storeBucket(std::move(*maps));
 }
 
 void useDefaultMaps()
