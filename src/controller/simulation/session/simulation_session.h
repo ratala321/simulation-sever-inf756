@@ -4,6 +4,7 @@
 #include "client_id.h"
 #include "start_simulation_config.h"
 #include "simulation_map.h"
+#include "ruleset.h"
 #include "sim_response_sink.h"
 #include "sim_ai_request.h"
 #include "sim_ai_response.h"
@@ -19,6 +20,7 @@ namespace SCS
 {
 
 struct invalid_config_map {};
+struct invalid_config_ruleset {};
 struct cant_find_sim_response_sink {};
 
 class SimulationSession
@@ -35,7 +37,7 @@ public:
 
 private:
 	Simulation::SimulationMap map;
-	RulesetId rulesetId;
+	Simulation::Ruleset ruleset;
 	std::vector<Mouse> mice;
 	std::vector<WorldObject> objects;
 	std::weak_ptr<SCS::SimResponseSink> simResponseSink;

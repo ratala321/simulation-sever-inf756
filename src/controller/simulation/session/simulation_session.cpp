@@ -1,6 +1,7 @@
 #include "simulation_session.h"
 #include "client_session_owner.h"
 #include "map_bucket.h"
+#include "ruleset_bucket.h"
 
 #include "initial_placement_algo.h"
 #include "mouse_interact_system.h"
@@ -21,6 +22,18 @@ Simulation::SimulationMap findMap(MapId mapId)
 	return *optMap;
 }
 
+Simulation::Ruleset findRuleset(RulesetId rulesetId)
+{
+	auto optRuleset = SCS::RulesetBucket::get().find(rulesetId);
+
+	if (not optRuleset)
+	{
+		throw invalid_config_ruleset{};
+	}
+
+	return *optRuleset;
+}
+
 std::weak_ptr<SCS::SimResponseSink> findClientSession(const ClientIdType clientId)
 {
 	if (auto* csOwner = SCS::ClientSessionOwner::get())
@@ -32,7 +45,7 @@ std::weak_ptr<SCS::SimResponseSink> findClientSession(const ClientIdType clientI
 }
 
 SimulationSession::SimulationSession(const ClientIdType clientId, const StartSimulationConfig config)
-	: map{ findMap(config.mapId) }, rulesetId{ config.rulesetId }, simResponseSink{ findClientSession(clientId) }
+	: map{ findMap(config.mapId) }, ruleset{ findRuleset(config.rulesetId) }, simResponseSink{ findClientSession(clientId) }
 {
 	mice.resize(2);
 	objects.resize(2);

@@ -15,4 +15,4 @@ add_subdirectory(sim_response_sink)
 target_link_libraries(simulation_session PUBLIC sim_response_sink)
 
 target_link_libraries(simulation_session PUBLIC simulation_datatype client_datatype network_interface simulation_ai_client)
-target_link_libraries(simulation_session PRIVATE map_bucket client_session_owner)
+target_link_libraries(simulation_session PRIVATE map_bucket ruleset_bucket client_session_owner)
