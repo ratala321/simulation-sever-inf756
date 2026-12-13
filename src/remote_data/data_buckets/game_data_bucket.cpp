@@ -13,7 +13,7 @@ class GameDataBucket
 	GameDataBucket() = default;
 public:
 	using GameData = Data;
-	using Bucket = Container<GameData>;
+	using GameDataContainer = Container<GameData>;
 
 	GameDataBucket(const GameDataBucket&) = delete;
 	GameDataBucket(GameDataBucket&&) = delete;
@@ -30,11 +30,11 @@ public:
 	template <class Id>
 	std::optional<GameData> find(const Id dataId);
 
-	const Bucket& getBucket() const noexcept { return bucket; }
-	void storeBucket(Bucket&& toStore) noexcept { bucket = std::move(toStore); }
+	const GameDataContainer& getBucket() const noexcept { return bucket; }
+	void storeBucket(GameDataContainer&& toStore) noexcept { bucket = std::move(toStore); }
 
 private:
-	Bucket bucket;
+	GameDataContainer bucket;
 };
 
 };

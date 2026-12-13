@@ -19,13 +19,26 @@
 namespace
 {
 struct client_failed_to_start {};
+
+struct FetchParameters
+{
+	FetchParameters(std::string_view dataTypeName, std::string_view host, int port)
+		: dataTypeName{ dataTypeName }, host{ host }, port{ port }
+	{}
+
+	std::string_view dataTypeName;
+	std::string_view host;
+	int port;
+};
+
 void startDataClients();
 void startController(int argc, char* argv[]);
 
 template <class FetchFunc, class DefaultFunc>
-void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, std::string_view dataTypeName);
+void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, const FetchParameters fp);
 
-void fetchMapsInBucket(const uint8_t maxTry);
+template<class B>
+void fetchDataInBucket(const uint8_t maxTry, const std::string_view host, const int port);
 void useDefaultMaps();
 }
 
@@ -56,7 +69,7 @@ void startDataClients()
 {
 	constexpr uint8_t maxTry = 10;
 
-	fetchOrUseDefault(maxTry, fetchMapsInBucket, useDefaultMaps, "maps");
+	fetchOrUseDefault(maxTry, fetchDataInBucket<SCS::SimMapBucket>, useDefaultMaps, { "maps", "127.0.0.1", 5000 });
 }
 
 void startController(int argc, char* argv[])
@@ -97,11 +110,11 @@ void startController(int argc, char* argv[])
 }
 
 template <class FetchFunc, class DefaultFunc>
-void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, std::string_view dataTypeName)
+void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, const FetchParameters fp)
 {
 	try
 	{
-		fetch(maxTry);
+		fetch(maxTry, fp.host, fp.port);
 		return;
 	}
 	catch (client_failed_to_start&)
@@ -109,18 +122,18 @@ void fetchOrUseDefault(uint8_t maxTry, FetchFunc fetch, DefaultFunc useDefault, 
 	}
 	catch (...)
 	{
-		spdlog::error("Unknow error when trying to fetch {} in bucket.", dataTypeName);
+		spdlog::error("Unknow error when trying to fetch {} in dataBucket.", fp.dataTypeName);
 	}
 
-	spdlog::warn("Couldn't fetch {}, thus using default values.", dataTypeName);
+	spdlog::warn("Couldn't fetch {}, thus using default values.", fp.dataTypeName);
 
 	useDefault();
 }
 
-void fetchMapsInBucket(const uint8_t maxTry)
+template<class B>
+void fetchDataInBucket(const uint8_t maxTry, const std::string_view host, const int port)
 {
-	static constexpr std::string_view host = "127.0.0.1";
-	static constexpr int port = 5000;
+	using GDC = typename B::GameDataContainer;
 
 	auto client = SCS::GameDataClient{ host, port };
 
@@ -132,25 +145,25 @@ void fetchMapsInBucket(const uint8_t maxTry)
 
 	if (not client.isStarted())
 	{
-		spdlog::error("Failed to start map client.");
+		spdlog::error("Failed to start client.");
 		throw client_failed_to_start{};
 	}
 
-	std::optional<SCS::SimMapBucket::Bucket> maps;
+	std::optional<GDC> gameDataContainer;
 	for (int ntry = 0; ntry < 10; ++ntry)
 	{
-		maps = client.getData<SCS::SimMapBucket::Bucket>();
-		if (maps) { break; }
+		gameDataContainer = client.getData<GDC>();
+		if (gameDataContainer) { break; }
 	}
 
-	if (not maps)
+	if (not gameDataContainer)
 	{
-		spdlog::error("Could not get maps from map client.");
+		spdlog::error("Could not get data from client.");
 		throw client_failed_to_start{};
 	}
 
-	auto& bucket = SCS::SimMapBucket::get();
-	bucket.storeBucket(std::move(*maps));
+	auto& bucketSingleton = B::get();
+	bucketSingleton.storeBucket(std::move(*gameDataContainer));
 }
 
 void useDefaultMaps()

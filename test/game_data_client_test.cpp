@@ -8,5 +8,5 @@ class GameDataClientTestSuite : public ::testing::Test {
 TEST_F(GameDataClientTestSuite, GetAllMaps) {
 	auto mapClient = SCS::GameDataClient{ "127.0.0.1", 5000 };
 
-	EXPECT_TRUE(mapClient.getData<SCS::SimMapBucket::Bucket>().has_value());
+	EXPECT_TRUE(mapClient.getData<SCS::SimMapBucket::GameDataContainer>().has_value());
 }
